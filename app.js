@@ -1115,9 +1115,19 @@ function openCartDrawer() {
   syncBodyScrollLock();
 }
 
+function animatedHide(el, ms = 260, after) {
+  if (!el || el.hidden) return;
+  el.classList.add("is-closing");
+  clearTimeout(el._hideTimer);
+  el._hideTimer = setTimeout(() => {
+    el.hidden = true;
+    el.classList.remove("is-closing");
+    if (after) after();
+  }, ms);
+}
+
 function closeCartDrawer() {
-  $("#cart-backdrop").hidden = true;
-  syncBodyScrollLock();
+  animatedHide($("#cart-backdrop"), 280, syncBodyScrollLock);
 }
 
 function renderCartDrawer() {
@@ -3433,12 +3443,14 @@ function bindMegaCatalogEvents() {
         setView(act);
       }
     });
-    document.addEventListener("click", (e) => {
+    const closeMobOnOutside = (e) => {
       if (!mobDrawer.hidden && !mobDrawer.contains(e.target) && !mobMenuBtn.contains(e.target)) {
         mobDrawer.hidden = true;
         mobMenuBtn.setAttribute("aria-expanded", "false");
       }
-    });
+    };
+    document.addEventListener("click", closeMobOnOutside);
+    document.addEventListener("touchstart", closeMobOnOutside, { passive: true });
   }
 
   $("#mega-model-search")?.addEventListener("input", () => renderMegaModels());
@@ -3581,7 +3593,7 @@ function bindMegaCatalogEvents() {
   window.addEventListener("scroll", syncHeaderScroll, { passive: true });
   syncHeaderScroll();
 
-  document.addEventListener("click", (e) => {
+  const closeMegaOnOutside = (e) => {
     if (!menu.hidden && !header.contains(e.target)) {
       closeMegaCatalog();
     }
@@ -3589,7 +3601,9 @@ function bindMegaCatalogEvents() {
     if (mm && !mm.hidden && !header.contains(e.target)) {
       closeMegaModels();
     }
-  });
+  };
+  document.addEventListener("click", closeMegaOnOutside);
+  document.addEventListener("touchstart", closeMegaOnOutside, { passive: true });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

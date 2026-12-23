@@ -2601,6 +2601,35 @@ body:not(.is-home-locked) .footer {
   animation: uiDrawerSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes uiBackdropFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes uiModalPopOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(14px) scale(0.97); }
+}
+
+@keyframes uiDrawerSlideOut {
+  from { transform: translateX(0); }
+  to   { transform: translateX(100%); }
+}
+
+.backdrop.is-closing,
+.drawer-backdrop.is-closing {
+  animation: uiBackdropFadeOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  pointer-events: none;
+}
+
+.backdrop.is-closing .modal {
+  animation: uiModalPopOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.drawer-backdrop.is-closing .cart-drawer {
+  animation: uiDrawerSlideOut 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
 button,
 a,
 input,
