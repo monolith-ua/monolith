@@ -3407,6 +3407,40 @@ function bindMegaCatalogEvents() {
     toggleMegaModels();
   });
 
+  const mobMenuBtn = $("#mobile-menu-btn");
+  const mobDrawer = $("#mobile-menu-drawer");
+  if (mobMenuBtn && mobDrawer) {
+    mobMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = mobDrawer.hidden;
+      mobDrawer.hidden = !willOpen;
+      mobMenuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    mobDrawer.addEventListener("click", (e) => {
+      const item = e.target.closest("[data-mob-action]");
+      if (!item) return;
+      mobDrawer.hidden = true;
+      mobMenuBtn.setAttribute("aria-expanded", "false");
+      const act = item.dataset.mobAction;
+      if (act === "catalog") {
+        closeMegaModels();
+        toggleMegaCatalog();
+      } else if (act === "models") {
+        toggleMegaModels();
+      } else if (act === "benefits" || act === "contacts") {
+        closeMegaCatalog();
+        closeMegaModels();
+        setView(act);
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!mobDrawer.hidden && !mobDrawer.contains(e.target) && !mobMenuBtn.contains(e.target)) {
+        mobDrawer.hidden = true;
+        mobMenuBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
   $("#mega-model-search")?.addEventListener("input", () => renderMegaModels());
 
   const hsWrap = $("#header-search");
