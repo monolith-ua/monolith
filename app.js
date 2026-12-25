@@ -906,7 +906,7 @@ function openProductModal(id) {
                 return `
               <button type="button" class="variant-mini-card ${idx === selectedVarIdx ? "active" : ""}" data-real-var="${idx}">
                 <div class="variant-mini-thumb">
-                  ${vImg ? imgTag(vImg, `alt="${esc(v.name)}" loading="lazy"`) : "◻"}
+                  ${vImg ? imgTag(vImg, `alt="${esc(v.name)}" decoding="async" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(images[0] || "")}';}else{this.style.display='none';}"`) : "◻"}
                 </div>
                 <div class="variant-mini-info">
                   <div class="variant-mini-color">
@@ -960,7 +960,7 @@ function openProductModal(id) {
                 return `
               <button type="button" class="variant-mini-card ${c.product.id === p.id ? "active" : ""}" data-variant-id="${esc(c.product.id)}">
                 <div class="variant-mini-thumb">
-                  ${vImg ? imgTag(vImg, `alt="${esc(c.label)}" loading="lazy"`) : "◻"}
+                  ${vImg ? imgTag(vImg, `alt="${esc(c.label)}" decoding="async" onerror="this.style.display='none'"`) : "◻"}
                 </div>
                 <div class="variant-mini-info">
                   <div class="variant-mini-color">
@@ -1008,7 +1008,7 @@ function openProductModal(id) {
                   .map(
                     (src, idx) => `
                   <button class="detail-thumb ${idx === 0 ? "active" : ""}" data-src="${esc(src)}" data-idx="${idx}">
-                    ${imgTag(src, `alt="" onerror="this.closest('.detail-thumb')?.remove()"`)}
+                    ${imgTag(src, `alt="" decoding="async" fetchpriority="high" onerror="this.closest('.detail-thumb')?.remove()"`)}
                   </button>`
                   )
                   .join("")}</div>`

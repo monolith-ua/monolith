@@ -368,17 +368,18 @@ button { cursor: pointer; }
 .mega-model-brand-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 9px 16px;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-solid);
   color: var(--ink);
   font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
 }
@@ -2046,7 +2047,7 @@ body:not(.is-home-locked) .footer {
   left: clamp(20px, 4vw, 64px);
   right: clamp(20px, 4vw, 64px);
   width: auto !important;
-  z-index: 120;
+  z-index: 200;
   padding: 26px 28px;
   border-radius: 24px;
   opacity: 0;
@@ -2068,14 +2069,14 @@ body:not(.is-home-locked) .footer {
 .mega-cats-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 12px !important;
+  gap: 10px 14px !important;
 }
 
 .mega-cat-item {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 13px 16px !important;
+  gap: 12px !important;
+  padding: 12px 14px !important;
   border-radius: 14px !important;
   border: 1px solid transparent !important;
   background: transparent !important;
@@ -2140,6 +2141,15 @@ body:not(.is-home-locked) .footer {
   border-top: 1px solid var(--border);
 }
 
+@media (max-width: 1080px) {
+  .mega-cats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .mega-models-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
 @media (max-width: 900px) {
   .mega-cats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -2153,15 +2163,18 @@ body:not(.is-home-locked) .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
 .mega-models-top .mega-models-brands {
   margin-bottom: 0;
-  flex: 1;
-  min-width: 240px;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  gap: 8px;
 }
 
 .mega-model-search-wrap {
@@ -2171,14 +2184,14 @@ body:not(.is-home-locked) .footer {
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.55);
-  width: 250px;
+  background: rgba(255, 255, 255, 0.72);
+  width: 220px;
   flex-shrink: 0;
 }
 
 [data-theme="dark"] .mega-model-search-wrap {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .mega-model-search-wrap svg {
@@ -2204,19 +2217,19 @@ body:not(.is-home-locked) .footer {
 
 /* ---------- Frosted Glass Mega Catalog & Model Lineup ---------- */
 [data-theme="light"] .mega-catalog {
-  background: rgba(248, 248, 250, 0.78) !important;
-  backdrop-filter: blur(28px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(135%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.08) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
+  border: 1px solid rgba(17, 17, 20, 0.08) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.12) !important;
 }
 
 [data-theme="dark"] .mega-catalog {
-  background: rgba(18, 18, 22, 0.62) !important;
+  background: rgba(20, 20, 24, 0.96) !important;
   backdrop-filter: blur(30px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(30px) saturate(140%) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62) !important;
 }
 
 .mega-cat-item {
@@ -2395,9 +2408,10 @@ body:not(.is-home-locked) .footer {
 .mega-cat-title {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+  line-height: 1.25;
 }
 
 .mega-cat-cnt {
@@ -3138,14 +3152,20 @@ button:active:not(:disabled),
 /* ---------- Expandable Header Search Button ---------- */
 .header-search {
   width: 38px !important;
+  min-width: 38px !important;
+  flex: 0 0 38px !important;
   height: 38px;
   padding: 0 !important;
   gap: 0 !important;
   overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   border-radius: 999px !important;
   border: 1px solid var(--border) !important;
   background: var(--surface-solid) !important;
-  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), flex-basis 0.32s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 .header-search-toggle svg,
@@ -3153,12 +3173,14 @@ button:active:not(:disabled),
   color: var(--ink) !important;
   stroke: var(--ink) !important;
   opacity: 1 !important;
+  width: 16px;
+  height: 16px;
 }
 
 .header-search-toggle {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   border: none;
   background: transparent;
   color: var(--ink);
@@ -3170,6 +3192,7 @@ button:active:not(:disabled),
 
 .header-search #search-input {
   width: 0;
+  min-width: 0;
   opacity: 0;
   padding: 0;
   pointer-events: none;
@@ -3178,7 +3201,8 @@ button:active:not(:disabled),
 
 .header-search.is-expanded {
   width: 260px !important;
-  padding: 0 14px 0 4px !important;
+  flex: 0 0 260px !important;
+  padding: 0 14px 0 2px !important;
   gap: 6px !important;
 }
 
