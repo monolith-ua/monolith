@@ -3035,11 +3035,43 @@ function subcatMatch(re) {
 
 const SUBCATEGORIES = {
   glass: [
-    { id: "phone", title: "Для смартфонів", match: subcatMatch(/iphone|samsung|xiaomi|redmi|poco|realme|oppo|vivo|honor|huawei|pixel|oneplus|motorola|nokia|infinix|tecno|смартфон|телефон/) },
-    { id: "tablet", title: "Для планшетів", match: subcatMatch(/ipad|планшет|tab\s|galaxy tab|matepad/) },
-    { id: "laptop", title: "Для ноутбуків", match: subcatMatch(/macbook|ноутбук|laptop|asus|lenovo|hp|dell/) },
-    { id: "camera", title: "Для камери", cats: ["glass", "camera_protection"], match: subcatMatch(/камер|camera|лінз|lens|об'єктив/) },
-    { id: "watch", title: "Для Apple Watch", match: subcatMatch(/apple watch|watch|iwatch|годинник|часов/) },
+    {
+      id: "phone",
+      title: "Для смартфонів",
+      cats: ["glass"],
+      match: (p) => {
+        const t = `${p.name || ""} ${p.brand || ""}`.toLowerCase();
+        if (/камер|camera|лінз|lens|об['’]?єктив|apple\s?watch|iwatch|watch\s?(se|ultra|\d)|годинник|часов|ipad|планшет|galaxy\s?tab|matepad|macbook|ноутбук|laptop/.test(t)) return false;
+        return /iphone|samsung|xiaomi|redmi|poco|realme|oppo|vivo|honor|huawei|pixel|oneplus|motorola|nokia|infinix|tecno|смартфон|телефон/.test(t);
+      },
+    },
+    {
+      id: "tablet",
+      title: "Для планшетів",
+      cats: ["glass"],
+      match: (p) => {
+        const t = `${p.name || ""} ${p.brand || ""}`.toLowerCase();
+        if (/камер|camera|лінз|lens|об['’]?єктив/.test(t)) return false;
+        return /ipad|планшет|tab\s|galaxy tab|matepad/.test(t);
+      },
+    },
+    {
+      id: "laptop",
+      title: "Для ноутбуків",
+      cats: ["glass"],
+      match: (p) => {
+        const t = `${p.name || ""} ${p.brand || ""}`.toLowerCase();
+        if (/камер|camera|лінз|lens|об['’]?єктив/.test(t)) return false;
+        return /macbook|ноутбук|laptop|asus|lenovo|hp|dell/.test(t);
+      },
+    },
+    { id: "camera", title: "Для камери", cats: ["glass", "camera_protection"], match: subcatMatch(/камер|camera|лінз|lens|об['’]?єктив/) },
+    {
+      id: "watch",
+      title: "Для Apple Watch",
+      cats: ["glass"],
+      match: subcatMatch(/apple watch|watch|iwatch|годинник|часов/),
+    },
   ],
   cases: [
     { id: "phone", title: "Для смартфонів", match: (p) => !/ipad|планшет|macbook|ноутбук|airpods|навушник|tab\s/i.test(p.name || "") },
