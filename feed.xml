@@ -2270,7 +2270,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>10823</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:10824</g:id>
@@ -2284,7 +2284,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>10824</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:8546</g:id>
@@ -3124,7 +3124,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>10821</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:8825</g:id>
@@ -5672,7 +5672,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>10825</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:267228</g:id>
@@ -12549,6 +12549,20 @@
       <g:product_type>Зарядні пристрої</g:product_type>
     </item>
     <item>
+      <g:id>mma:526</g:id>
+      <title>Мережевий Зарядний Пристрій Hoco CS16A 1USB-C/1IP PD/QC 20W+Type-C to Lightning</title>
+      <description>Мережевий зарядний пристрій Hoco CS16A - це універсальне рішення для максимальної комфортної, безпечної та ефективної зарядки сучасних гаджетів. Незважаючи на свої компактні розміри, воно оснащене відразу двома різними роз&apos;ємами і підтримує найбільш поширені протоколи швидкої зарядки. Особливості та переваги мережевого зарядного пристрою Hoco CS16A: • Оригінальний дизайн зі стильними граненими краями верхньої…</description>
+      <link>https://monolith-ua.github.io/monolith/?p=mma:526</link>
+      <g:image_link>https://cdn.mma.ua/storage/97836/conversions/4937ab0c-f37b-11ef-80c1-9457a5668888-big.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>200 UAH</g:price>
+      <g:brand>Hoco</g:brand>
+      <g:mpn>526</g:mpn>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>Зарядні пристрої</g:product_type>
+    </item>
+    <item>
       <g:id>mma:243157</g:id>
       <title>Мережевий Зарядний Пристрій Hoco CS94A 1USB-C/1USB PD/QC 20W</title>
       <description>Мережевий зарядний пристрій Hoco CS94A - це універсальний адаптер, оснащений відразу двома різними роз&apos;ємами (Type-C і USB-A) для ефективного заряджання мобільних пристроїв з максимальною потужністю 20W. Воно відрізняється практичною конструкцією з вбудованим LED-індикатором та підтримкою найзатребуваніших протоколів швидкої зарядки, включаючи PD та QC3.0. Особливості та переваги зарядного пристрою Hoco CS94A: •…</description>
@@ -12630,7 +12644,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>10822</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:9664</g:id>
@@ -13359,20 +13373,6 @@
       <g:mpn>48402</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
       <g:product_type>Зарядні пристрої</g:product_type>
-    </item>
-    <item>
-      <g:id>mma:526</g:id>
-      <title>Мережевий Зарядний Пристрій Hoco CS16A 1USB-C/1IP PD/QC 20W+Type-C to Lightning</title>
-      <description>Мережевий зарядний пристрій Hoco CS16A - це універсальне рішення для максимальної комфортної, безпечної та ефективної зарядки сучасних гаджетів. Незважаючи на свої компактні розміри, воно оснащене відразу двома різними роз&apos;ємами і підтримує найбільш поширені протоколи швидкої зарядки. Особливості та переваги мережевого зарядного пристрою Hoco CS16A: • Оригінальний дизайн зі стильними граненими краями верхньої…</description>
-      <link>https://monolith-ua.github.io/monolith/?p=mma:526</link>
-      <g:image_link>https://cdn.mma.ua/storage/97836/conversions/4937ab0c-f37b-11ef-80c1-9457a5668888-big.jpg</g:image_link>
-      <g:condition>new</g:condition>
-      <g:availability>in_stock</g:availability>
-      <g:price>210 UAH</g:price>
-      <g:brand>Hoco</g:brand>
-      <g:mpn>526</g:mpn>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Кабелі та перехідники</g:product_type>
     </item>
     <item>
       <g:id>mma:305</g:id>
@@ -16889,6 +16889,20 @@
       <g:product_type>Автоаксесуари</g:product_type>
     </item>
     <item>
+      <g:id>mma:515</g:id>
+      <title>Автомобільний Зарядний Пристрій Borofone BZ22 1USB/1USB-C QC/PD30W+Type-C to Lightning</title>
+      <description>Авто зарядний пристрій Borofone BZ22 розроблено з використанням сучасних технологій для ефективної зарядки портативних гаджетів від гнізда автомобільного прикурювача. Воно виділяється наявністю відразу двох різних роз&apos;ємів і підтримкою найбільш поширених протоколів швидкої зарядки з підвищеною потужністю. Особливості та переваги зарядного пристрою Borofone BZ22: • Стильний, мінімалістичний дизайн з контрастною межею…</description>
+      <link>https://monolith-ua.github.io/monolith/?p=mma:515</link>
+      <g:image_link>https://cdn.mma.ua/storage/96234/conversions/e61238f9-be08-11ef-80be-9457a566888c-big.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>250 UAH</g:price>
+      <g:brand>Borofone</g:brand>
+      <g:mpn>515</g:mpn>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>Автоаксесуари</g:product_type>
+    </item>
+    <item>
       <g:id>mma:240715</g:id>
       <title>Автотримач Borofone BH132</title>
       <description>Автотримач Borofone BH132 робить використання смартфона в автомобілі максимально зручним та безпечним для водія навіть під час керування автомобілем. Основа з якісною вакуумною присоскою забезпечує його стійкість на центральній консолі, а вдосконалений розсувний механізм дозволяє легко встановити смартфон та зафіксувати його у потрібному положенні. Особливості та переваги автотримача Borofone BH132: • Витончена…</description>
@@ -17785,6 +17799,20 @@
       <g:product_type>Штативи та моноподи</g:product_type>
     </item>
     <item>
+      <g:id>mma:609</g:id>
+      <title>Автомобільний Зарядний Пристрій Borofone BZ14A PD20W+QC3.0 Type-C to Lightning 3A</title>
+      <description>Автомобільний зарядний пристрій Borofone BZ14A PD20W+QC3.0 Type-C to Lightning 2.4A допоможе заповнити зарядити iPhone від прикурювача автомобіля за мінімальний час. Модель здатна гарантувати повну безпеку всім заряджуваним нею гаджетам, завдяки якісним електронним компонентам та вбудованому захисту від перегріву, короткого замикання та стрибків напруги. Адаптер має компактні розміри, реалізований у досить простому…</description>
+      <link>https://monolith-ua.github.io/monolith/?p=mma:609</link>
+      <g:image_link>https://cdn.mma.ua/storage/120524/conversions/51240ac3-dddf-11ed-8051-9457a5668888-big.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>270 UAH</g:price>
+      <g:brand>Borofone</g:brand>
+      <g:mpn>609</g:mpn>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>Автоаксесуари</g:product_type>
+    </item>
+    <item>
       <g:id>mma:4930</g:id>
       <title>Автомобільний Зарядний Пристрій Borofone BZ32B 1USB-A QC18W/1USB-C PD30W Total 48W</title>
       <description>Авто зарядний пристрій Borofone BZ32B - це потужний адаптер, створений для ефективної, абсолютно безпечної зарядки сучасних гаджетів від гнізда прикурювача автомобіля. Воно виділяється бездоганною якістю, компактними розмірами і повноцінною підтримкою одночасної швидкої зарядки відразу двох пристроїв. Особливості та переваги авто зарядного пристрою Borofone BZ32B: • Оригінальний, мінімалістичний дизайн з яскравими…</description>
@@ -17809,6 +17837,20 @@
       <g:price>270 UAH</g:price>
       <g:brand>Hoco</g:brand>
       <g:mpn>4985</g:mpn>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>Автоаксесуари</g:product_type>
+    </item>
+    <item>
+      <g:id>mma:4894</g:id>
+      <title>Автомобільний Зарядний Пристрій Hoco Z58A 1USB-A QC18W/1USB-C PD30W Total 48W+Type-C to Lightning</title>
+      <description>Авто зарядний пристрій Hoco Z58A - це стильний, високотехнологічний адаптер, який розширить функціонал автомобіля можливістю швидкої зарядки портативних гаджетів. Воно привертає увагу стильним дизайном, відрізняється високою надійністю і оснащене відразу двома роз&apos;ємами для повноцінної одночасної швидкої зарядки двох пристроїв. Особливості та переваги авто зарядного пристрою Hoco Z58A: • Вишуканий дизайн з обтічною…</description>
+      <link>https://monolith-ua.github.io/monolith/?p=mma:4894</link>
+      <g:image_link>https://cdn.mma.ua/storage/102587/conversions/21542276-4cd7-11f0-80cb-9457a5668888-big.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>270 UAH</g:price>
+      <g:brand>Hoco</g:brand>
+      <g:mpn>4894</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
       <g:product_type>Автоаксесуари</g:product_type>
     </item>
@@ -18217,20 +18259,6 @@
       <g:mpn>2635</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
       <g:product_type>Комп&apos;ютерна периферія</g:product_type>
-    </item>
-    <item>
-      <g:id>mma:515</g:id>
-      <title>Автомобільний Зарядний Пристрій Borofone BZ22 1USB/1USB-C QC/PD30W+Type-C to Lightning</title>
-      <description>Авто зарядний пристрій Borofone BZ22 розроблено з використанням сучасних технологій для ефективної зарядки портативних гаджетів від гнізда автомобільного прикурювача. Воно виділяється наявністю відразу двох різних роз&apos;ємів і підтримкою найбільш поширених протоколів швидкої зарядки з підвищеною потужністю. Особливості та переваги зарядного пристрою Borofone BZ22: • Стильний, мінімалістичний дизайн з контрастною межею…</description>
-      <link>https://monolith-ua.github.io/monolith/?p=mma:515</link>
-      <g:image_link>https://cdn.mma.ua/storage/96234/conversions/e61238f9-be08-11ef-80be-9457a566888c-big.jpg</g:image_link>
-      <g:condition>new</g:condition>
-      <g:availability>in_stock</g:availability>
-      <g:price>280 UAH</g:price>
-      <g:brand>Borofone</g:brand>
-      <g:mpn>515</g:mpn>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Кабелі та перехідники</g:product_type>
     </item>
     <item>
       <g:id>mma:4905</g:id>
@@ -18737,20 +18765,6 @@
       <g:product_type>Пам&apos;ять та накопичувачі</g:product_type>
     </item>
     <item>
-      <g:id>mma:609</g:id>
-      <title>Автомобільний Зарядний Пристрій Borofone BZ14A PD20W+QC3.0 Type-C to Lightning 3A</title>
-      <description>Автомобільний зарядний пристрій Borofone BZ14A PD20W+QC3.0 Type-C to Lightning 2.4A допоможе заповнити зарядити iPhone від прикурювача автомобіля за мінімальний час. Модель здатна гарантувати повну безпеку всім заряджуваним нею гаджетам, завдяки якісним електронним компонентам та вбудованому захисту від перегріву, короткого замикання та стрибків напруги. Адаптер має компактні розміри, реалізований у досить простому…</description>
-      <link>https://monolith-ua.github.io/monolith/?p=mma:609</link>
-      <g:image_link>https://cdn.mma.ua/storage/120524/conversions/51240ac3-dddf-11ed-8051-9457a5668888-big.jpg</g:image_link>
-      <g:condition>new</g:condition>
-      <g:availability>in_stock</g:availability>
-      <g:price>290 UAH</g:price>
-      <g:brand>Borofone</g:brand>
-      <g:mpn>609</g:mpn>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Кабелі та перехідники</g:product_type>
-    </item>
-    <item>
       <g:id>mma:1794</g:id>
       <title>Автотримач Borofone BH119</title>
       <description>Автодержатель Borofone BH119 - це практичне і стильне рішення для забезпечення безпечного і максимально комфортного використання смартфона під час управління автомобілем. Детально продумана конструкція і виняткова надійність роблять його ідеальним вибором для повсякденної експлуатації. Особливості та переваги автодержателя Borofone BH119: • Оригінальний дизайн зі стильними металевими деталями і рельєфною текстурою…</description>
@@ -18972,21 +18986,7 @@
       <g:brand>YOKI</g:brand>
       <g:mpn>202</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Зарядні пристрої</g:product_type>
-    </item>
-    <item>
-      <g:id>mma:4894</g:id>
-      <title>Автомобільний Зарядний Пристрій Hoco Z58A 1USB-A QC18W/1USB-C PD30W Total 48W+Type-C to Lightning</title>
-      <description>Авто зарядний пристрій Hoco Z58A - це стильний, високотехнологічний адаптер, який розширить функціонал автомобіля можливістю швидкої зарядки портативних гаджетів. Воно привертає увагу стильним дизайном, відрізняється високою надійністю і оснащене відразу двома роз&apos;ємами для повноцінної одночасної швидкої зарядки двох пристроїв. Особливості та переваги авто зарядного пристрою Hoco Z58A: • Вишуканий дизайн з обтічною…</description>
-      <link>https://monolith-ua.github.io/monolith/?p=mma:4894</link>
-      <g:image_link>https://cdn.mma.ua/storage/102587/conversions/21542276-4cd7-11f0-80cb-9457a5668888-big.jpg</g:image_link>
-      <g:condition>new</g:condition>
-      <g:availability>in_stock</g:availability>
-      <g:price>300 UAH</g:price>
-      <g:brand>Hoco</g:brand>
-      <g:mpn>4894</g:mpn>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Кабелі та перехідники</g:product_type>
+      <g:product_type>Автоаксесуари</g:product_type>
     </item>
     <item>
       <g:id>mma:189384</g:id>
@@ -22027,6 +22027,20 @@
       <g:product_type>Геймінг</g:product_type>
     </item>
     <item>
+      <g:id>mma:26042</g:id>
+      <title>Мережевий Зарядний Пристрій Ridea RW-20125 Rapid Pro 1USB-C QC/PD 20W+Type-C to Lightning</title>
+      <description>Мережевий зарядний пристрій Ridea RW-20125 Rapid Pro - це компактний і потужний аксесуар, створений для ефективної і зручної повсякденної експлуатації. Воно відрізняється підтримкою передових стандартів швидкої зарядки, що в поєднанні з комплектним кабелем забезпечує миттєву готовність до використання і сумісність з широким спектром пристроїв з роз&apos;ємом Lightning. Особливості та переваги зарядного пристрою Ridea…</description>
+      <link>https://monolith-ua.github.io/monolith/?p=mma:26042</link>
+      <g:image_link>https://cdn.mma.ua/storage/104455/conversions/10a92c49-780d-11f0-80ce-9457a5668888-big.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>380 UAH</g:price>
+      <g:brand>RIDEA</g:brand>
+      <g:mpn>26042</g:mpn>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>Зарядні пристрої</g:product_type>
+    </item>
+    <item>
       <g:id>mma:10805</g:id>
       <title>Штатив 1.6м Посилений Тех. пак.</title>
       <description>Посилений штатив 1.6м - це міцна і практична опора для знімального обладнання, що забезпечує максимальну стійкість. Він ідеально підходить для професіоналів і любителів, яким важливо надійне кріплення камер, освітлювальних приладів та інших пристроїв з можливістю гнучкого налаштування висоти і кута нахилу. Особливості та переваги посиленого штатива 1.6м: • Невелика вага і компактні розміри в складеному стані, що…</description>
@@ -23273,20 +23287,6 @@
       <g:product_type>Зарядні пристрої</g:product_type>
     </item>
     <item>
-      <g:id>mma:26042</g:id>
-      <title>Мережевий Зарядний Пристрій Ridea RW-20125 Rapid Pro 1USB-C QC/PD 20W+Type-C to Lightning</title>
-      <description>Мережевий зарядний пристрій Ridea RW-20125 Rapid Pro - це компактний і потужний аксесуар, створений для ефективної і зручної повсякденної експлуатації. Воно відрізняється підтримкою передових стандартів швидкої зарядки, що в поєднанні з комплектним кабелем забезпечує миттєву готовність до використання і сумісність з широким спектром пристроїв з роз&apos;ємом Lightning. Особливості та переваги зарядного пристрою Ridea…</description>
-      <link>https://monolith-ua.github.io/monolith/?p=mma:26042</link>
-      <g:image_link>https://cdn.mma.ua/storage/104455/conversions/10a92c49-780d-11f0-80ce-9457a5668888-big.jpg</g:image_link>
-      <g:condition>new</g:condition>
-      <g:availability>in_stock</g:availability>
-      <g:price>440 UAH</g:price>
-      <g:brand>RIDEA</g:brand>
-      <g:mpn>26042</g:mpn>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Кабелі та перехідники</g:product_type>
-    </item>
-    <item>
       <g:id>mma:617</g:id>
       <title>Мережевий Перехідник із Нічником LDNIO SC2311 1USB-C / 2USB-A QC/PD20W / 2 Sockets/ Led lamp</title>
       <description>Мережевий перехідник з нічником LDNIO SC2311 - функціональний аксесуар, який стане ідеальним вибором для підключення до настінної розетки де-небудь над робочим столом або тумбочкою, де він висвітлюватиме всі предмети, що знаходяться під ним, і гаджети, що заряджаються від нього. Стильний, ергономічний дизайн перехідника дозволяє йому вписатися в будь-який сучасний інтер&apos;єр і забезпечить максимально комфортну…</description>
@@ -23312,7 +23312,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>43791</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:1745</g:id>
@@ -23536,7 +23536,7 @@
       <g:brand>XO</g:brand>
       <g:mpn>10774</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Інше</g:product_type>
+      <g:product_type>Для дому та техніка</g:product_type>
     </item>
     <item>
       <g:id>mma:430049</g:id>
@@ -24698,7 +24698,7 @@
       <g:brand>Dummy for Apple</g:brand>
       <g:mpn>8650</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Інше</g:product_type>
     </item>
     <item>
       <g:id>mma:8888</g:id>
@@ -24712,7 +24712,7 @@
       <g:brand>Dummy for Apple</g:brand>
       <g:mpn>8888</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Інше</g:product_type>
     </item>
     <item>
       <g:id>mma:26837</g:id>
@@ -25734,7 +25734,7 @@
       <g:brand>Dummy for Apple</g:brand>
       <g:mpn>8813</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Інше</g:product_type>
     </item>
     <item>
       <g:id>mma:8984</g:id>
@@ -25748,7 +25748,7 @@
       <g:brand>Dummy for Apple</g:brand>
       <g:mpn>8984</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Інше</g:product_type>
     </item>
     <item>
       <g:id>mma:135944</g:id>
@@ -25762,7 +25762,7 @@
       <g:brand>Dummy for Apple</g:brand>
       <g:mpn>135944</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Інше</g:product_type>
     </item>
     <item>
       <g:id>mma:10020</g:id>
@@ -26070,7 +26070,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>43332</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:2838</g:id>
@@ -26098,7 +26098,7 @@
       <g:brand>YOKI</g:brand>
       <g:mpn>281947</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Зарядні пристрої</g:product_type>
+      <g:product_type>Автоаксесуари</g:product_type>
     </item>
     <item>
       <g:id>mma:8481</g:id>
@@ -27274,7 +27274,7 @@
       <g:brand>No Brand</g:brand>
       <g:mpn>10787</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Для дому та техніка</g:product_type>
+      <g:product_type>Лампи та освітлення</g:product_type>
     </item>
     <item>
       <g:id>mma:129328</g:id>
@@ -27932,7 +27932,7 @@
       <g:brand>YOKI</g:brand>
       <g:mpn>221502</g:mpn>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>Зарядні пристрої</g:product_type>
+      <g:product_type>Автоаксесуари</g:product_type>
     </item>
     <item>
       <g:id>mma:362164</g:id>

@@ -2675,26 +2675,26 @@ const BRAND_LIST = [
   {
     slug: "apple",
     name: "Apple",
-    brandRe: /\b(iphone|ipad|airpods|apple\s*watch|macbook)\b/i,
-    modelRe: /\b(iPhone\s*(?:1[1-9]|X[RS]?|SE(?:\s*\d{4})?|[6-8])(?:\s*(?:Pro\s*Max|Pro|Plus|Mini|Air|e))?|iPad(?:\s*(?:Pro|Air|Mini))?(?:\s*\d+(?:\.\d+)?)?|AirPods(?:\s*(?:Pro|Max|\d))?|Apple\s*Watch(?:\s*(?:Ultra|SE|\d+))?)\b/gi,
+    brandRe: /\b(iphone|ipad|airpods|apple\s*watch|iwatch|macbook)\b/i,
+    modelRe: /\b(iPhone\s*(?:1[1-9]|X[RS]?|SE(?:\s*\d{4})?|Air|Duo|[6-8])(?:\s*(?:Pro\s*Max|Pro|Plus|Mini|Air|e|Max))?|iPad(?:\s*(?:Pro|Air|Mini))?(?:\s*(?:20[12]\d|\d{1,2}(?:\.\d+)?))?|AirPods(?:\s*(?:Pro|Max|\d))?|Apple\s*Watch(?:\s*(?:Ultra(?:\s*\d)?|SE|[1-9]|1[0-2]))?|MacBook(?:\s*(?:Pro|Air|Neo))?)\b/gi,
   },
   {
     slug: "samsung",
     name: "Samsung",
-    brandRe: /\b(samsung|galaxy)\b/i,
-    modelRe: /\b(Galaxy\s*(?:S2[0-6]|S10|A\d{2}[s]?|M\d{2}|F\d{2}|Note\s*\d+|Z\s*(?:Fold|Flip)\s*\d+|Tab\s*[A-Z]\d+)(?:\s*(?:Ultra|Plus|\+|FE|5G|4G|Lite))?)\b/gi,
+    brandRe: /\b(samsung|galaxy|s2[0-6]\s*ultra)\b/i,
+    modelRe: /(?<![A-Za-z0-9])((?:Galaxy\s*)?(?:Tab\s*[AS]\d+(?:\s*(?:Ultra|Plus|\+|FE|Lite))?|Watch\s*(?:Ultra|\d+)|S2[0-6]|S10|S[89]|A\d{2}[se]?|M\d{2}|F\d{2}|J\d|Note\s*\d+|Z\s*(?:Fold|Flip)\s*\d+)(?:\s*(?:Ultra|Plus|\+|FE|5G|4G|Lite|Core|Edge))?)(?![A-Za-z0-9])/gi,
   },
   {
     slug: "xiaomi",
     name: "Xiaomi",
-    brandRe: /\b(xiaomi|redmi|poco)\b/i,
-    modelRe: /\b((?:Redmi\s*(?:Note\s*)?\d+[A-Z]?|Poco\s*[XMFСC]\d+|Xiaomi\s*\d+[T]?|Mi\s*\d+[T]?)(?:\s*(?:Pro\s*Plus|Pro\+|Pro|Plus|Ultra|Lite|5G|4G))?)\b/gi,
+    brandRe: /\b(xiaomi|redmi|poco|mi\s*band)\b/i,
+    modelRe: /\b((?:Redmi\s*(?:Note\s*\d+[A-Z]?|Pad(?:\s*\d+|\s*SE)?|A\d+[A-Z]?|\d+[A-Z]?)|Poco\s*[XMFСC]\d+[A-Z]?|Xiaomi\s*\d+[T]?|Mi\s*\d+[T]?\s*(?:SE)?|Mi\s*Band\s*\d+|Pad\s*\d+)(?:\s*(?:Pro\s*Plus|Pro\+|Pro|Plus|Ultra|Lite|5G|4G))?)\b/gi,
   },
   {
     slug: "motorola",
     name: "Motorola",
     brandRe: /\b(motorola|moto\s+[a-z0-9])\b/i,
-    modelRe: /\b((?:Moto\s*[GE]\d+|Edge\s*\d+|Razr\s*\d+)(?:\s*(?:Pro|Plus|Ultra|Neo|Fusion|Power|Play|5G))?)\b/gi,
+    modelRe: /\b((?:(?:Motorola|Moto)\s*[GEX]\d+|Edge\s*\d+|Razr\s*\d+)(?:\s*(?:Pro|Plus|Ultra|Neo|Fusion|Power|Play|5G))?)\b/gi,
   },
   {
     slug: "google",
@@ -2706,7 +2706,7 @@ const BRAND_LIST = [
     slug: "oppo",
     name: "Oppo",
     brandRe: /\b(oppo)\b/i,
-    modelRe: /\b(Oppo\s*(?:A\d+[s]?|Reno\s*\d+[A-Z]?|Find\s*[XN]\d+)(?:\s*(?:Pro|Plus|5G|4G|Lite))?)\b/gi,
+    modelRe: /\b(Oppo\s*(?:A\d+[skx]?|Reno\s*\d+[A-Z]?|Find\s*[XN]\d+|F\d+)(?:\s*(?:Pro|Plus|5G|4G|Lite))?)\b/gi,
   },
   {
     slug: "infinix",
@@ -2718,50 +2718,165 @@ const BRAND_LIST = [
     slug: "tecno",
     name: "Tecno",
     brandRe: /\b(tecno)\b/i,
-    modelRe: /\b(Tecno\s*(?:Spark|Camon|Pova|Pop|Phantom)\s*\d+[A-Z]?(?:\s*(?:Pro\+|Pro|Plus|Go|5G|4G|Neo|C))?)\b/gi,
+    modelRe: /\b(Tecno\s*(?:Spark\s*Go\s*(?:\d{4}|[1-9])|Spark\s*\d+[A-Z]?|Camon\s*\d+[A-Z]?|Pova\s*(?:Neo\s*\d+|\d+[A-Z]?)|Pop\s*\d+[A-Z]?|Phantom\s*[A-Z]?\d+)(?:\s*(?:Pro\+|Pro|Plus|Go|5G|4G|Neo))?)\b/gi,
   },
 ];
 
 let brandIndex = {};
 
 function formatModelLabel(raw, brandSlug) {
-  const s = raw.replace(/\s+/g, " ").trim();
+  let s = raw.replace(/\s+/g, " ").trim();
   if (brandSlug === "apple") {
-    return s
-      .replace(/^iphone/i, "iPhone")
-      .replace(/^ipad/i, "iPad")
-      .replace(/^airpods/i, "AirPods")
-      .replace(/^apple\s*watch/i, "Apple Watch")
-      .replace(/\bpro\s*max\b/i, "Pro Max")
-      .replace(/\bpro\b/i, "Pro")
-      .replace(/\bplus\b/i, "Plus")
-      .replace(/\bmini\b/i, "Mini")
-      .replace(/\bair\b/i, "Air")
-      .replace(/\bultra\b/i, "Ultra")
-      .replace(/\bse\b/i, "SE")
-      .replace(/\bxs\b/i, "XS")
-      .replace(/\bxr\b/i, "XR");
+    s = s
+      .replace(/^iphone\s*/i, "iPhone ")
+      .replace(/(iPhone\s+\d+)(Pro|Plus|Mini|Air|Max|e)\b/gi, "$1 $2")
+      .replace(/(iPhone\s+\d+)\s+e\b/gi, "$1e")
+      .replace(/(iPhone\s+X[RS]?)\s*(Max)\b/gi, "$1 Max")
+      .replace(/^ipad\b/i, "iPad")
+      .replace(/^airpods\b/i, "AirPods")
+      .replace(/^apple\s*watch\b/i, "Apple Watch")
+      .replace(/^macbook\b/i, "MacBook")
+      .replace(/\bpro\s*max\b/gi, "Pro Max")
+      .replace(/\bpro\b/gi, "Pro")
+      .replace(/\bplus\b/gi, "Plus")
+      .replace(/\bmini\b/gi, "Mini")
+      .replace(/\bair\b/gi, "Air")
+      .replace(/\bduo\b/gi, "Duo")
+      .replace(/\bneo\b/gi, "Neo")
+      .replace(/\bultra\b/gi, "Ultra")
+      .replace(/\bse\b/gi, "SE")
+      .replace(/\bxs\b/gi, "XS")
+      .replace(/\bxr\b/gi, "XR")
+      .replace(/\bmax\b/gi, "Max")
+      .replace(/\biPhone\s+Air\s+Air\b/gi, "iPhone Air");
+    return s.replace(/\s+/g, " ").trim();
   }
-  return s
+  if (brandSlug === "samsung") {
+    s = s
+      .replace(/^galaxy\s*/i, "")
+      .replace(/\s*\+$/, " Plus")
+      .replace(/\s*(Ultra|Plus|FE|Lite|Core|Edge|5G|4G)\b/gi, (_, w) => {
+        const wl = w.toLowerCase();
+        return " " + (wl === "fe" || wl === "5g" || wl === "4g" ? wl.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase());
+      })
+      .replace(/^([samfj])(\d)/i, (_, l, d) => l.toUpperCase() + d)
+      .replace(/^z\s*(fold|flip)\s*(\d)/i, (_, t, d) => `Z ${t[0].toUpperCase()}${t.slice(1).toLowerCase()} ${d}`)
+      .replace(/^note\s*(\d)/i, "Note $1")
+      .replace(/^tab\s*([as])\s*(\d)/i, (_, l, d) => `Tab ${l.toUpperCase()}${d}`)
+      .replace(/^watch\s*/i, "Watch ");
+    // S9/S10 Ultra та S10 FE існують лише як планшети Galaxy Tab
+    if (/^(S9|S10)\s+(Ultra|FE)$/i.test(s)) s = "Tab " + s;
+    // Усі флагмани S20–S26 мають 5G — об'єднуємо "S24 5G" у "S24", щоб не було дублів
+    if (/^S2[0-6](?:\s+(?:Ultra|Plus|FE|Edge))?\s+5G$/i.test(s)) {
+      s = s.replace(/\s+5G$/i, "");
+    }
+    return "Galaxy " + s.replace(/\s+/g, " ").trim();
+  }
+  if (brandSlug === "xiaomi") {
+    s = s
+      .replace(/poco\s*с/gi, "Poco C")
+      .replace(/(\d)(Pro|Plus|Ultra|Lite|SE)\b/gi, "$1 $2")
+      .replace(/\bpro\s*(?:\+|plus)\b/gi, "Pro+")
+      .replace(/^pad\s*(\d)/i, "Xiaomi Pad $1")
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+      .replace(/\b5g\b/gi, "5G")
+      .replace(/\b4g\b/gi, "4G")
+      .replace(/\bse\b/gi, "SE");
+    return s.replace(/\s+/g, " ").trim();
+  }
+  if (brandSlug === "motorola") {
+    s = s
+      .replace(/^(?:motorola|moto)\s*/i, "Moto ")
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+      .replace(/\b5g\b/gi, "5G");
+    return s.replace(/\s+/g, " ").trim();
+  }
+  s = s
+    .replace(/^tecno\b/i, "Tecno")
+    .replace(/\bpro\s*(?:\+|plus)\b/gi, "Pro+")
     .replace(/\b\w/g, (ch) => ch.toUpperCase())
     .replace(/\b5g\b/gi, "5G")
     .replace(/\b4g\b/gi, "4G")
-    .replace(/\bfe\b/gi, "FE")
     .replace(/\bxl\b/gi, "XL")
     .replace(/\bgt\b/gi, "GT");
+  return s.replace(/\s+/g, " ").trim();
 }
 
 function modelSortScore(label) {
-  const numMatch = label.match(/\b(\d{1,2})\b/);
-  const gen = numMatch ? Number(numMatch[1]) : 0;
-  let tier = 0;
-  if (/pro\s*max|ultra/i.test(label)) tier = 5;
-  else if (/pro\s*xl|pro\+|pro\s*plus/i.test(label)) tier = 4;
-  else if (/\bpro\b/i.test(label)) tier = 3;
-  else if (/plus|air|\+/i.test(label)) tier = 2;
-  else if (/mini|lite|fe/i.test(label)) tier = 1;
-  // iPhone / Galaxy S / Redmi Note / Pixel пріоритет вище
-  const primary = /^(iPhone|Galaxy S|Redmi Note|Pixel|Moto G|Edge)/i.test(label) ? 1000 : 0;
+  const l = label.toLowerCase();
+  // Apple: чіткий порядок від найновішого iPhone до старіших, потім Duo, iPad, AirPods, Watch, MacBook
+  if (l.startsWith("iphone")) {
+    if (l.startsWith("iphone duo")) return 9950;
+    if (l.startsWith("iphone air")) return 10174; // поруч з iPhone 17 Air
+    const m = l.match(/^iphone\s+(\d+)(e)?\b/);
+    if (m) {
+      const gen = Number(m[1]);
+      if (m[2]) return 10000 + gen * 10 + 1; // 16e / 17e одразу після базової моделі
+      let tier = 2;
+      if (l.includes("pro max")) tier = 6;
+      else if (/\bpro\b/.test(l)) tier = 5;
+      else if (/\bair\b/.test(l)) tier = 4;
+      else if (/\bplus\b/.test(l)) tier = 3;
+      else if (/\bmini\b/.test(l)) tier = 0;
+      return 10000 + gen * 10 + tier;
+    }
+    if (l.startsWith("iphone xs max")) return 10104;
+    if (l.startsWith("iphone xs")) return 10103;
+    if (l.startsWith("iphone xr")) return 10102;
+    if (/^iphone x\b/.test(l)) return 10101;
+    if (l.startsWith("iphone se")) return 10095;
+    return 9900;
+  }
+  if (l.startsWith("ipad")) {
+    const mYr = l.match(/\b(20[12]\d)\b/);
+    const mN = l.match(/\b(\d{1,2})\b/);
+    const sub = l.includes("pro") ? 30 : l.includes("air") ? 20 : l.includes("mini") ? 10 : 0;
+    const val = mYr ? (Number(mYr[1]) - 2000) * 100 : (mN ? Number(mN[1]) * 10 : 0);
+    return 5000 + sub + val;
+  }
+  if (l.startsWith("airpods")) {
+    const mN = l.match(/\d+/);
+    return 4000 + (l.includes("max") ? 20 : l.includes("pro") ? 10 : 0) + (mN ? Number(mN[0]) : 0);
+  }
+  if (l.startsWith("apple watch")) {
+    const mN = l.match(/\b(\d{1,2})\b/);
+    return 3000 + (l.includes("ultra") ? 30 : l.includes("se") ? 15 : 0) + (mN ? Number(mN[1]) : 0);
+  }
+  if (l.startsWith("macbook")) {
+    return 2000 + (l.includes("pro") ? 30 : l.includes("air") ? 20 : 10);
+  }
+
+  // Інші бренди: прибираємо 4G/5G перед пошуком номера покоління (щоб S24, A55, G15, Pixel 9a сортувались правильно)
+  const clean = l.replace(/\b[45]g\b/g, "");
+  const mYr = clean.match(/\b(20[12]\d)\b/);
+  const mNum = clean.match(/(?:^|[^0-9])(\d{1,2})(?![0-9])/);
+  const gen = mYr ? (Number(mYr[1]) - 2000) : (mNum ? Number(mNum[1]) : 0);
+  let tier = 2;
+  if (clean.includes("ultra")) tier = 7;
+  else if (clean.includes("pro max") || clean.includes("pro xl") || clean.includes("pro+")) tier = 6;
+  else if (/\bpro\b/.test(clean)) tier = 5;
+  else if (clean.includes("plus") || clean.includes("fold")) tier = 4;
+  else if (clean.includes("edge") || clean.includes("fe") || clean.includes("fusion") || clean.includes("neo")) tier = 3;
+  else if (/\bmini\b|\blite\b|\bcore\b|\bgo\b|\b[a]\b/.test(clean) || /pixel\s+\d+a\b/.test(clean)) tier = 1;
+
+  let primary = 1000;
+  if (/^galaxy s\d/.test(clean)) primary = 3000;
+  else if (/^galaxy z\b/.test(clean)) primary = 2500;
+  else if (/^galaxy a\d/.test(clean)) primary = 2000;
+  else if (/^galaxy m\d/.test(clean)) primary = 1500;
+  else if (/^galaxy note\b/.test(clean)) primary = 1400;
+  else if (/^galaxy tab\b/.test(clean)) primary = 1000;
+  else if (/^galaxy watch\b/.test(clean)) primary = 500;
+  else if (/^redmi note\b/.test(clean)) primary = 3000;
+  else if (/^xiaomi\s+\d/.test(clean)) primary = 2500;
+  else if (/^poco\b/.test(clean)) primary = 2200;
+  else if (/^redmi\b/.test(clean)) primary = 1800;
+  else if (/^edge\b/.test(clean)) primary = 3000;
+  else if (/^razr\b/.test(clean)) primary = 2500;
+  else if (/^moto g/.test(clean)) primary = 2000;
+  else if (/^pixel\b/.test(clean)) primary = 3000;
+  else if (/^oppo reno/.test(clean)) primary = 3000;
+
   return primary + gen * 10 + tier;
 }
 
@@ -2846,13 +2961,7 @@ function renderBrandDropdown() {
         clearBrandFilter(true);
       };
     }
-    const syncHeaderScroll = () => {
-    header.classList.toggle("is-scrolled", window.scrollY > 18);
-  };
-  window.addEventListener("scroll", syncHeaderScroll, { passive: true });
-  syncHeaderScroll();
-
-  document.addEventListener("click", (e) => {
+    document.addEventListener("click", (e) => {
       if (!wrap.contains(e.target)) closeBrandDropdown();
     });
   }
@@ -3742,7 +3851,7 @@ async function init() {
   initAuth();
 
   try {
-    const res = await fetch("data/catalog.json?v=20261225", { cache: "no-store" });
+    const res = await fetch("data/catalog.json?v=20261225b", { cache: "no-store" });
     const data = await res.json();
     state.allProducts = data.products || [];
     state.categories = data.categories || [];
