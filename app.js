@@ -3710,7 +3710,7 @@ async function init() {
   initAuth();
 
   try {
-    const res = await fetch("data/catalog.json?v=47", { cache: "no-store" });
+    const res = await fetch("data/catalog.json?v=20261225", { cache: "no-store" });
     const data = await res.json();
     state.allProducts = data.products || [];
     state.categories = data.categories || [];
@@ -3719,8 +3719,32 @@ async function init() {
     renderBrandDropdown();
     initStudioHero();
     renderHomeCategories();
-    setView("home");
-    applyFilters(true);
+
+    // Прямі посилання для SEO і Google Merchant Center (?cat=... та ?p=...)
+    const params = new URLSearchParams(window.location.search);
+    const qCat = params.get("cat");
+    const qProd = params.get("p");
+    if (qCat) {
+      state.category = qCat;
+      state.subcategory = null;
+      state.manufacturer = "all";
+      setView("catalog");
+      applyFilters(true);
+    } else if (qProd) {
+      const target = state.allProducts.find((item) => item.id === qProd || item.sku === qProd);
+      if (target) {
+        state.category = target.category_slug || "all";
+        setView("catalog");
+        applyFilters(true);
+        openProductModal(target.id);
+      } else {
+        setView("home");
+        applyFilters(true);
+      }
+    } else {
+      setView("home");
+      applyFilters(true);
+    }
   } catch (err) {
     $("#catalog-subtitle").textContent = "Не вдалося завантажити каталог";
     console.error(err);

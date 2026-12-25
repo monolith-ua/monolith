@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /_backup*
+Sitemap: https://monolith-ua.github.io/monolith/sitemap.xml
