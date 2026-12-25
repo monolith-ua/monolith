@@ -2417,39 +2417,45 @@ function bindEvents() {
   };
   $("#product-backdrop").onclick = (e) => {
     if (e.target === $("#product-backdrop")) {
-      $("#product-backdrop").hidden = true;
-      syncBodyScrollLock();
+      animatedHide($("#product-backdrop"), 240, syncBodyScrollLock);
+    }
+  };
+  $("#checkout-backdrop").onclick = (e) => {
+    if (e.target === $("#checkout-backdrop")) {
+      animatedHide($("#checkout-backdrop"), 240, syncBodyScrollLock);
+    }
+  };
+  $("#account-backdrop").onclick = (e) => {
+    if (e.target === $("#account-backdrop")) {
+      animatedHide($("#account-backdrop"), 240, syncBodyScrollLock);
     }
   };
 
+  const hdrEl = $("#header");
   const syncHeaderScroll = () => {
-    header.classList.toggle("is-scrolled", window.scrollY > 18);
+    if (hdrEl) hdrEl.classList.toggle("is-scrolled", window.scrollY > 18);
   };
   window.addEventListener("scroll", syncHeaderScroll, { passive: true });
   syncHeaderScroll();
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-close-product]")) {
-      $("#product-backdrop").hidden = true;
-      syncBodyScrollLock();
+      animatedHide($("#product-backdrop"), 240, syncBodyScrollLock);
     }
     if (e.target.closest("[data-close-checkout]")) {
-      $("#checkout-backdrop").hidden = true;
-      syncBodyScrollLock();
+      animatedHide($("#checkout-backdrop"), 240, syncBodyScrollLock);
     }
     if (e.target.closest("[data-close-account]")) {
-      $("#account-backdrop").hidden = true;
-      syncBodyScrollLock();
+      animatedHide($("#account-backdrop"), 240, syncBodyScrollLock);
     }
   });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      $("#product-backdrop").hidden = true;
-      $("#checkout-backdrop").hidden = true;
-      $("#account-backdrop").hidden = true;
+      animatedHide($("#product-backdrop"), 240, syncBodyScrollLock);
+      animatedHide($("#checkout-backdrop"), 240, syncBodyScrollLock);
+      animatedHide($("#account-backdrop"), 240, syncBodyScrollLock);
       closeCartDrawer();
-      syncBodyScrollLock();
     }
   });
 
@@ -3654,57 +3660,7 @@ function updateStudioSlide(idx) {
 }
 
 function initStudioHero() {
-  // Show a single fixed mobile-accessory flagship item (no random table/other items)
-  const pool = state.allProducts.filter(
-    (p) =>
-      isInStock(p) &&
-      Array.isArray(p.images) &&
-      p.images[0] &&
-      ["cases", "charging", "audio"].includes(p.category_slug)
-  );
-  const featured = pool.find((p) => /magsafe|airpods|case|чохол/i.test(p.name || "")) || pool[0];
-  const img = $("#studio-img");
-  if (img && featured?.images?.[0]) {
-    img.src = featured.images[0];
-    img.alt = featured.name || "MONOLITH";
-    img.hidden = false;
-    img.style.opacity = "1";
-  }
-
-  // Cinematic camera choreography for <model-viewer> + preloader sync
-  const mv = $("#studio-3d");
-  const preloader = $("#monolith-preloader");
-  const hidePreloader = () => {
-    if (preloader && !preloader.classList.contains("is-done")) {
-      preloader.classList.add("is-done");
-      setTimeout(() => preloader.remove(), 480);
-    }
-  };
-  if (mv) {
-    if (mv.loaded) {
-      hidePreloader();
-    } else {
-      mv.addEventListener("load", hidePreloader, { once: true });
-      setTimeout(hidePreloader, 1800);
-    }
-    let interacting = false;
-    mv.addEventListener("pointerdown", () => { interacting = true; });
-    window.addEventListener("pointerup", () => { interacting = false; });
-
-    const start = performance.now();
-    const orbitLoop = (now) => {
-      const t = (now - start) * 0.001;
-      if (!interacting && mv.loaded) {
-        const az = 200 + Math.sin(t * 0.36) * 14;
-        const pol = 84 + Math.sin(t * 0.5) * 5;
-        mv.cameraOrbit = `${az.toFixed(1)}deg ${pol.toFixed(1)}deg 118%`;
-      }
-      requestAnimationFrame(orbitLoop);
-    };
-    requestAnimationFrame(orbitLoop);
-  }
-
-  // Subtle snowfall effect on home screen
+  // Subtle snowfall effect on home screen (pauses when off-home or tab hidden for performance)
   const canvas = $("#studio-snow");
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -3714,28 +3670,30 @@ function initStudioHero() {
       h = canvas.height = canvas.offsetHeight || window.innerHeight;
     };
     resize();
-    window.addEventListener("resize", resize);
-    const flakes = Array.from({ length: 46 }, () => ({
+    window.addEventListener("resize", resize, { passive: true });
+    const flakes = Array.from({ length: 40 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 1 + Math.random() * 2.2,
-      vy: 0.35 + Math.random() * 0.75,
-      vx: (Math.random() - 0.5) * 0.35,
-      a: 0.25 + Math.random() * 0.5,
+      r: 1 + Math.random() * 2.1,
+      vy: 0.3 + Math.random() * 0.65,
+      vx: (Math.random() - 0.5) * 0.3,
+      a: 0.22 + Math.random() * 0.45,
     }));
     const tick = () => {
-      ctx.clearRect(0, 0, w, h);
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      for (const f of flakes) {
-        f.y += f.vy;
-        f.x += f.vx;
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        if (f.x > w + 4) f.x = -4;
-        if (f.x < -4) f.x = w + 4;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? `rgba(255,255,255,${f.a})` : `rgba(110,115,130,${f.a * 0.65})`;
-        ctx.fill();
+      if (!document.hidden && document.body.classList.contains("is-home-locked")) {
+        ctx.clearRect(0, 0, w, h);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+          if (f.x > w + 4) f.x = -4;
+          if (f.x < -4) f.x = w + 4;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? `rgba(255,255,255,${f.a})` : `rgba(110,115,130,${f.a * 0.55})`;
+          ctx.fill();
+        }
       }
       requestAnimationFrame(tick);
     };

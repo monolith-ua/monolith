@@ -13,22 +13,11 @@
   <meta property="og:description" content="Чохли, захисне скло, зарядні пристрої, повербанки та гаджети з доставкою по всій Україні.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://ajax.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preload" href="./iphone18.glb" as="fetch">
-  <link rel="stylesheet" href="styles.css?v=160">
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=161">
 </head>
 <body>
-  <!-- Швидкий прелоадер, поки вантажиться 3D iPhone -->
-  <div class="monolith-preloader" id="monolith-preloader" aria-hidden="true">
-    <div class="preloader-inner">
-      <div class="preloader-brand">MONOLITH</div>
-      <div class="preloader-bar"><span></span></div>
-    </div>
-  </div>
   <!-- Анімований архітектурний фон (плісе + м'яке світло) -->
   <div class="bg-stage" aria-hidden="true">
     <div class="bg-flutes"></div>
@@ -170,27 +159,6 @@
 
         <div class="studio-centerpiece">
           <div class="studio-watermark" aria-hidden="true">MONOLITH</div>
-          <div class="studio-stage">
-            <model-viewer
-              id="studio-3d"
-              class="studio-3d"
-              src="./iphone18.glb"
-              alt="iPhone 18 Pro Max Burgundy"
-              loading="eager"
-              reveal="auto"
-              camera-controls
-              camera-orbit="200deg 84deg 118%"
-              disable-zoom
-              disable-pan
-              tone-mapping="aces"
-              shadow-intensity="0.65"
-              shadow-softness="1"
-              exposure="1.45"
-              environment-image="neutral"
-              interaction-prompt="none">
-              <div slot="progress-bar"></div>
-            </model-viewer>
-          </div>
         </div>
 
         <div class="studio-bottom studio-bottom-centered">
@@ -531,6 +499,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=159"></script>
+  <script src="app.js?v=161"></script>
 </body>
 </html>
