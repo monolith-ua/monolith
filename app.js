@@ -3952,38 +3952,64 @@ function renderHomeShowcase() {
 }
 
 function initStudioHero() {
-  // 1) М'який параллакс студійної композиції + зустрічна глибина для MONOLITH (лише на десктопі)
+  // 1) Кінематографічна 3D-левітація + пружинна інерція (lerp) для композиції з iPhone та MONOLITH
   const heroEl = $("#studio-hero");
   const artEl = $("#studio-hero-art");
+  const artImg = $(".studio-art-img", artEl || document);
   const wmEl = $(".studio-minimal-stage .studio-watermark");
   const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  if (heroEl && artEl && !prefersReduced && window.matchMedia?.("(pointer: fine)")?.matches) {
-    let rafId = 0;
-    let tx = 0, ty = 0;
-    heroEl.addEventListener("mousemove", (e) => {
-      const rect = heroEl.getBoundingClientRect();
-      tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      if (!rafId) {
-        rafId = requestAnimationFrame(() => {
-          rafId = 0;
-          artEl.style.setProperty("--mx", `${(tx * 14).toFixed(1)}px`);
-          artEl.style.setProperty("--my", `${(ty * 10).toFixed(1)}px`);
-          if (wmEl) {
-            wmEl.style.setProperty("--wx", `${(-tx * 8).toFixed(1)}px`);
-            wmEl.style.setProperty("--wy", `${(-ty * 5).toFixed(1)}px`);
-          }
-        });
+  if (heroEl && artEl && artImg && !prefersReduced) {
+    let targetX = 0, targetY = 0;
+    let curX = 0, curY = 0;
+    let wmX = 0, wmY = 0;
+    let t0 = performance.now();
+
+    if (window.matchMedia?.("(pointer: fine)")?.matches) {
+      heroEl.addEventListener("mousemove", (e) => {
+        const rect = heroEl.getBoundingClientRect();
+        targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      });
+      heroEl.addEventListener("mouseleave", () => {
+        targetX = 0;
+        targetY = 0;
+      });
+    }
+
+    const animateHeroMotion = (now) => {
+      if (!document.hidden && document.body.classList.contains("is-home-locked")) {
+        const dt = (now - t0) / 1000;
+        // Плавне згасання інерції (відчуття ваги та шовковистості)
+        curX += (targetX - curX) * 0.055;
+        curY += (targetY - curY) * 0.055;
+        wmX += (-targetX * 10 - wmX) * 0.04;
+        wmY += (-targetY * 6 - wmY) * 0.04;
+
+        // Безшовна 3D-левітація у невагомості (фігура Ліссажу)
+        const floatY = Math.sin(dt * 0.85) * 8.5;
+        const floatX = Math.cos(dt * 0.52) * 3.5;
+        const microRoll = Math.sin(dt * 0.64) * 0.85;
+        const rotY = curX * 5.2 + Math.cos(dt * 0.48) * 1.4;
+        const rotX = -curY * 3.8 + Math.sin(dt * 0.58) * 0.9;
+        const moveX = curX * 13 + floatX;
+        const moveY = curY * 9 + floatY;
+
+        artImg.style.transform = `translate3d(${moveX.toFixed(2)}px, ${moveY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${microRoll.toFixed(2)}deg)`;
+
+        // Жива тінь: стає м'якшою й ширшою, коли об'єкт піднімається вище
+        const lift = (-floatY + 8.5) / 17; // 0..1
+        artImg.style.setProperty("--sh-y", `${(24 + lift * 12).toFixed(1)}px`);
+        artImg.style.setProperty("--sh-blur", `${(36 + lift * 16).toFixed(1)}px`);
+        artImg.style.setProperty("--sh-a", `${(0.24 - lift * 0.06).toFixed(3)}`);
+
+        if (wmEl) {
+          wmEl.style.setProperty("--wx", `${wmX.toFixed(2)}px`);
+          wmEl.style.setProperty("--wy", `${wmY.toFixed(2)}px`);
+        }
       }
-    });
-    heroEl.addEventListener("mouseleave", () => {
-      artEl.style.setProperty("--mx", "0px");
-      artEl.style.setProperty("--my", "0px");
-      if (wmEl) {
-        wmEl.style.setProperty("--wx", "0px");
-        wmEl.style.setProperty("--wy", "0px");
-      }
-    });
+      requestAnimationFrame(animateHeroMotion);
+    };
+    requestAnimationFrame(animateHeroMotion);
   }
 
   // 2) Новорічний відлік до 2027 року + клік відкриває каталог

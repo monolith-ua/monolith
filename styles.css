@@ -3033,18 +3033,35 @@ button:active:not(:disabled),
 }
 
 .studio-hero-art {
-  --mx: 0px;
-  --my: 0px;
   position: relative;
   z-index: 2;
   width: min(560px, 76vw);
   max-height: 52vh;
   display: grid;
   place-items: center;
-  transform: translate3d(var(--mx), var(--my), 0);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  perspective: 1100px;
+  transform-style: preserve-3d;
   will-change: transform;
   pointer-events: none;
+  animation: heroArtReveal 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.studio-hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 12% 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(28px);
+  opacity: 0.55;
+  transform: translateZ(-40px);
+  animation: heroHaloBreath 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .studio-hero-art::before {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0.7;
 }
 
 .studio-art-img {
@@ -3055,12 +3072,28 @@ button:active:not(:disabled),
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 28px 42px rgba(17, 17, 20, 0.22));
-  animation: minimalFloat 7s ease-in-out infinite;
+  filter: drop-shadow(0 var(--sh-y, 28px) var(--sh-blur, 42px) rgba(17, 17, 20, var(--sh-a, 0.22)));
+  will-change: transform, filter;
 }
 
 [data-theme="dark"] .studio-art-img {
-  filter: drop-shadow(0 30px 54px rgba(0, 0, 0, 0.72)) brightness(1.06) contrast(1.04);
+  filter: drop-shadow(0 var(--sh-y, 32px) var(--sh-blur, 56px) rgba(0, 0, 0, 0.74)) brightness(1.06) contrast(1.04);
+}
+
+@keyframes heroArtReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.955);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes heroHaloBreath {
+  0%, 100% { transform: translateZ(-40px) scale(0.96); opacity: 0.45; }
+  50%      { transform: translateZ(-40px) scale(1.08); opacity: 0.72; }
 }
 
 @keyframes minimalFloat {
