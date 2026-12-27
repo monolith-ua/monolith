@@ -3315,6 +3315,12 @@ button:active:not(:disabled),
 }
 
 /* Smooth Brand Marquee */
+.studio-bottom-centered {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
 .hero-marquee {
   width: 100%;
   max-width: 1120px;
