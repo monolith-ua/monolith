@@ -3749,10 +3749,11 @@ function bindMegaCatalogEvents() {
     setView("catalog");
   });
 
-  $("#hero-floating-stage")?.addEventListener("click", (e) => {
-    const card = e.target.closest("[data-hero-pid]");
-    if (!card) return;
-    openProductModal(card.dataset.heroPid);
+  $("#home-hits-tabs")?.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-hits-cat]");
+    if (!tab) return;
+    $$(".hits-tab", $("#home-hits-tabs")).forEach((b) => b.classList.toggle("active", b === tab));
+    renderHomeHits(tab.dataset.hitsCat || "all");
   });
 
   $("#home-hits-grid")?.addEventListener("click", (e) => {
@@ -3848,9 +3849,37 @@ function updateStudioSlide(idx) {
   }
 }
 
-function pickFeaturedHomeProducts() {
+let heroSliderIdx = 0;
+let heroSliderTimer = null;
+let heroSliderCount = 0;
+
+function goHeroSlide(idx) {
+  if (!heroSliderCount) return;
+  heroSliderIdx = (idx + heroSliderCount) % heroSliderCount;
+  $$(".hero-slide", $("#hero-slides")).forEach((el, i) => {
+    el.classList.toggle("is-active", i === heroSliderIdx);
+    el.setAttribute("aria-hidden", String(i !== heroSliderIdx));
+  });
+  $$(".hero-slider-dot", $("#hero-slider-dots")).forEach((dot, i) => {
+    dot.classList.toggle("is-active", i === heroSliderIdx);
+    dot.setAttribute("aria-selected", String(i === heroSliderIdx));
+  });
+}
+
+function resetHeroSliderTimer() {
+  clearInterval(heroSliderTimer);
+  heroSliderTimer = setInterval(() => {
+    if (!document.hidden && document.body.classList.contains("is-home-locked")) {
+      goHeroSlide(heroSliderIdx + 1);
+    }
+  }, 5500);
+}
+
+function renderHomeHits(catKey = "all") {
+  const hitsGrid = $("#home-hits-grid");
+  if (!hitsGrid) return;
   const pool = state.allProducts.filter(
-    (p) => isInStock(p) && p.price >= 200 && Array.isArray(p.images) && p.images[0]
+    (p) => isInStock(p) && p.price >= 180 && Array.isArray(p.images) && p.images[0]
   );
   const used = new Set();
   const pickOne = (pred) => {
@@ -3859,191 +3888,224 @@ function pickFeaturedHomeProducts() {
     return found || null;
   };
 
-  // 3 преміальні картки для парящої вітрини в Hero
-  const heroItems = [
-    pickOne((p) => p.category_slug === "cases" && /benks|kevlar|armor/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name)),
-    pickOne((p) => p.category_slug === "charging" && /gan|magsafe|3\s*in\s*1|acefast|baseus|mcdodo/i.test(p.name) && p.price >= 600),
-    pickOne((p) => p.category_slug === "audio" && /acefast|baseus|hoco|marshall|airpods|tws/i.test(p.name) && p.price >= 500),
-  ].filter(Boolean);
-
-  // 8 різноманітних хітів для секції «Хіти та новинки»
-  const hitSpecs = [
-    (p) => p.category_slug === "cases" && /magsafe/i.test(p.name) && /iphone 17 pro/i.test(p.name) && p.price >= 450,
-    (p) => p.category_slug === "cases" && /s25 ultra|s24 ultra/i.test(p.name) && /magsafe/i.test(p.name),
-    (p) => p.category_slug === "glass" && /benks|blueo|nillkin|mocolo/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name),
-    (p) => p.category_slug === "power" && /baseus|acefast|hoco|wiwu/i.test(p.name) && p.price >= 700,
-    (p) => p.category_slug === "charging" && /gan|pd/i.test(p.name) && /acefast|baseus|mcdodo/i.test(p.name),
-    (p) => p.category_slug === "audio" && /baseus|acefast|hoco/i.test(p.name) && p.price >= 450,
-    (p) => p.category_slug === "smartwatch" && /apple watch/i.test(p.name) && p.price >= 300,
-    (p) => p.category_slug === "car" && /baseus|acefast|mcdodo/i.test(p.name) && p.price >= 350,
-  ];
-  const hitItems = [];
-  for (const spec of hitSpecs) {
-    const item = pickOne(spec) || pickOne((p) => p.price >= 350 && p.images.length >= 2);
-    if (item) hitItems.push(item);
+  let items = [];
+  if (catKey === "all") {
+    const specs = [
+      (p) => p.category_slug === "cases" && /benks|kevlar|armor/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name),
+      (p) => p.category_slug === "cases" && /s25 ultra|s24 ultra/i.test(p.name) && /magsafe/i.test(p.name),
+      (p) => p.category_slug === "glass" && /benks|blueo|nillkin|mocolo/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name),
+      (p) => p.category_slug === "power" && /baseus|acefast|hoco|wiwu/i.test(p.name) && p.price >= 700,
+      (p) => p.category_slug === "charging" && /gan|pd|magsafe|3in1/i.test(p.name) && p.price >= 500,
+      (p) => p.category_slug === "audio" && /airpods|baseus|acefast|hoco/i.test(p.name) && p.price >= 500,
+      (p) => p.category_slug === "smartwatch" && /apple watch/i.test(p.name) && p.price >= 300,
+      (p) => p.category_slug === "car" && /baseus|acefast|mcdodo/i.test(p.name) && p.price >= 350,
+    ];
+    for (const s of specs) {
+      const hit = pickOne(s) || pickOne((p) => p.price >= 350);
+      if (hit) items.push(hit);
+    }
+  } else {
+    const allowed = catKey === "charging" ? ["charging", "power"] : catKey === "glass" ? ["glass", "camera_protection"] : [catKey];
+    const filtered = pool
+      .filter((p) => allowed.includes(p.category_slug))
+      .sort((a, b) => {
+        const scoreA = (a.images.length >= 2 ? 2 : 0) + (/benks|baseus|acefast|mcdodo|wiwu|nillkin|blueo|magsafe|gan/i.test(a.name) ? 3 : 0);
+        const scoreB = (b.images.length >= 2 ? 2 : 0) + (/benks|baseus|acefast|mcdodo|wiwu|nillkin|blueo|magsafe|gan/i.test(b.name) ? 3 : 0);
+        return scoreB - scoreA || b.price - a.price;
+      });
+    // Дедуплікуємо по family_key, щоб не було 4 однакових чохла різних кольорів
+    const seenFam = new Set();
+    for (const p of filtered) {
+      const fk = p.family_key || p.id;
+      if (seenFam.has(fk)) continue;
+      seenFam.add(fk);
+      items.push(p);
+      if (items.length >= 8) break;
+    }
   }
-  return { heroItems, hitItems };
+
+  hitsGrid.innerHTML = items
+    .map((p) => {
+      const av = availMeta(p.availability);
+      const img = p.images?.[0] || "";
+      return `
+      <article class="product-card" data-id="${esc(p.id)}">
+        <div class="card-media">
+          ${img ? imgTag(img, `alt="${esc(p.name)}" loading="lazy"`) : '<span class="card-fallback">◻</span>'}
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-brand">${esc(p.brand || catTitle(p.category_slug, p.category))}</span>
+            <span class="card-avail"><i style="background:${av.color}"></i>${av.label}</span>
+          </div>
+          <h3 class="card-title">${esc(p.name)}</h3>
+          <div class="card-foot">
+            <span class="card-price">${formatPrice(p.price)}</span>
+            <button type="button" class="card-add" data-add="${esc(p.id)}" aria-label="Додати в кошик">+</button>
+          </div>
+        </div>
+      </article>`;
+    })
+    .join("");
 }
 
 function renderHomeShowcase() {
-  // Живий лічильник товарів у наявності
   const liveCountEl = $("#hero-live-count");
   if (liveCountEl) {
     const inStockCnt = state.allProducts.filter((p) => isInStock(p)).length;
-    liveCountEl.textContent = `${nf.format(inStockCnt)} товарів у наявності`;
+    liveCountEl.textContent = `${nf.format(inStockCnt)} у наявності`;
   }
 
-  const { heroItems, hitItems } = pickFeaturedHomeProducts();
+  const pool = state.allProducts.filter((p) => isInStock(p) && Array.isArray(p.images) && p.images[0]);
+  const findImg = (pred) => pool.find(pred) || pool[0];
 
-  // 1) Парящі картки в Hero
-  const stage = $("#hero-floating-stage");
-  if (stage && heroItems.length) {
-    const tags = ["ХІТ · КЕВЛАР", "ШВИДКА ЗАРЯДКА", "АУДІО"];
-    stage.innerHTML = heroItems
-      .map((p, idx) => {
-        const cleanTitle = p.name.length > 44 ? p.name.slice(0, 42).trim() + "…" : p.name;
+  const pCases = findImg((p) => p.category_slug === "cases" && /benks|kevlar|armor/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name));
+  const pGlass = findImg((p) => p.category_slug === "glass" && /blueo|benks|nillkin/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name));
+  const pCharge = findImg((p) => p.category_slug === "charging" && /gan|3in1|magsafe|acefast|baseus|mcdodo/i.test(p.name) && p.price >= 600);
+  const pSamsung = findImg((p) => p.category_slug === "cases" && /s25 ultra|s24 ultra/i.test(p.name) && /magsafe/i.test(p.name));
+
+  const slides = [
+    {
+      theme: "dark",
+      eyebrow: "НОВА КОЛЕКЦІЯ · IPHONE 17 / 18",
+      title: "Кевлар та MagSafe без компромісів",
+      desc: "Понад 13 000 чохлів у наявності: арамідне волокно Benks, силікон з посиленим захистом камери та прозорі серії.",
+      cta: "Дивитись чохли",
+      actionCat: "cases",
+      prod: pCases,
+      badge: "ВІД 140 ₴",
+    },
+    {
+      theme: "stone",
+      eyebrow: "ЗАХИСТ ЕКРАНУ · 9H ANTI-PEEP",
+      title: "Скло, яке не помітно на екрані",
+      desc: "Олеофобне покриття, рамки для ідеальної поклейки та захист від підглядання для iPhone, Samsung та iPad.",
+      cta: "Обрати захисне скло",
+      actionCat: "glass",
+      prod: pGlass,
+      badge: "2 000+ МОДЕЛЕЙ",
+    },
+    {
+      theme: "ice",
+      eyebrow: "ШВИДКА ЗАРЯДКА · GAN 30W–100W",
+      title: "Потужність у компактному корпусі",
+      desc: "Мережеві GaN-адаптери, бездротові станції 3-в-1 та павербанки від Baseus, Acefast, Mcdodo та Hoco.",
+      cta: "Зарядні пристрої",
+      actionCat: "charging",
+      prod: pCharge,
+      badge: "ОРИГІНАЛ",
+    },
+    {
+      theme: "graphite",
+      eyebrow: "SAMSUNG GALAXY S25 / S24 ULTRA",
+      title: "Повна екосистема для флагманів",
+      desc: "Чохли з MagSafe, захисне скло та лінзи на камери — усе точно підібрано під вашу модель Samsung.",
+      cta: "Аксесуари S25 Ultra",
+      actionBrand: "samsung",
+      actionModel: "Galaxy S25 Ultra",
+      prod: pSamsung,
+      badge: "S26 / S25 / S24",
+    },
+  ];
+
+  const slidesWrap = $("#hero-slides");
+  const dotsWrap = $("#hero-slider-dots");
+  if (slidesWrap && dotsWrap) {
+    heroSliderCount = slides.length;
+    slidesWrap.innerHTML = slides
+      .map((s, idx) => {
+        const pImg = s.prod?.images?.[0] || "";
+        const pId = s.prod?.id || "";
+        const pName = s.prod?.name || "";
+        const pPrice = s.prod?.price ? formatPrice(s.prod.price) : "";
         return `
-        <button type="button" class="hero-float-card hero-float-${idx + 1}" data-hero-pid="${esc(p.id)}" data-depth="${idx === 1 ? "18" : "12"}">
-          <span class="hero-float-tag">${tags[idx] || "ХІТ"}</span>
-          <span class="hero-float-img">
-            ${imgTag(p.images[0], `alt="${esc(p.name)}" decoding="async" fetchpriority="high"`)}
-          </span>
-          <span class="hero-float-meta">
-            <span class="hero-float-name">${esc(cleanTitle)}</span>
-            <span class="hero-float-price">${formatPrice(p.price)}</span>
-          </span>
-        </button>`;
+        <div class="hero-slide hero-slide--${s.theme} ${idx === 0 ? "is-active" : ""}" aria-hidden="${idx !== 0}">
+          <div class="hero-slide-copy">
+            <span class="hero-slide-eyebrow">${esc(s.eyebrow)}</span>
+            <h1 class="hero-slide-title">${esc(s.title)}</h1>
+            <p class="hero-slide-desc">${esc(s.desc)}</p>
+            <div class="hero-slide-actions">
+              <button type="button" class="hero-slide-cta" ${s.actionCat ? `data-slide-cat="${esc(s.actionCat)}"` : `data-slide-brand="${esc(s.actionBrand)}" data-slide-model="${esc(s.actionModel)}"`}>
+                <span>${esc(s.cta)}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              ${pId ? `<button type="button" class="hero-slide-ghost" data-slide-pid="${esc(pId)}">Детальніше про товар</button>` : ""}
+            </div>
+          </div>
+
+          <div class="hero-slide-visual">
+            <span class="hero-slide-badge">${esc(s.badge)}</span>
+            <button type="button" class="hero-slide-img-card" ${pId ? `data-slide-pid="${esc(pId)}"` : ""} aria-label="${esc(pName)}">
+              ${pImg ? imgTag(pImg, `alt="${esc(pName)}" decoding="async" fetchpriority="${idx === 0 ? "high" : "auto"}"`) : ""}
+              ${pPrice ? `<span class="hero-slide-price-tag">${esc(pPrice)}</span>` : ""}
+            </button>
+          </div>
+        </div>`;
       })
       .join("");
+
+    dotsWrap.innerHTML = slides
+      .map(
+        (_, i) =>
+          `<button type="button" class="hero-slider-dot ${i === 0 ? "is-active" : ""}" data-slide-to="${i}" role="tab" aria-selected="${i === 0}" aria-label="Слайд ${i + 1}"></button>`
+      )
+      .join("");
+
+    // Bind slider interactions once
+    if (!slidesWrap.dataset.bound) {
+      slidesWrap.dataset.bound = "1";
+      slidesWrap.addEventListener("click", (e) => {
+        const pidBtn = e.target.closest("[data-slide-pid]");
+        if (pidBtn) {
+          openProductModal(pidBtn.dataset.slidePid);
+          return;
+        }
+        const catBtn = e.target.closest("[data-slide-cat]");
+        if (catBtn) {
+          state.category = catBtn.dataset.slideCat;
+          state.subcategory = null;
+          state.brand = null;
+          state.model = null;
+          renderActiveModelBar();
+          applyFilters(true);
+          setView("catalog");
+          return;
+        }
+        const mBtn = e.target.closest("[data-slide-brand][data-slide-model]");
+        if (mBtn) {
+          selectBrandModel(mBtn.dataset.slideBrand, mBtn.dataset.slideModel);
+          setView("catalog");
+        }
+      });
+
+      $("#hero-slider-prev")?.addEventListener("click", () => {
+        goHeroSlide(heroSliderIdx - 1);
+        resetHeroSliderTimer();
+      });
+      $("#hero-slider-next")?.addEventListener("click", () => {
+        goHeroSlide(heroSliderIdx + 1);
+        resetHeroSliderTimer();
+      });
+      dotsWrap.addEventListener("click", (e) => {
+        const d = e.target.closest("[data-slide-to]");
+        if (!d) return;
+        goHeroSlide(Number(d.dataset.slideTo));
+        resetHeroSliderTimer();
+      });
+
+      const sliderBox = $("#hero-slider");
+      sliderBox?.addEventListener("mouseenter", () => clearInterval(heroSliderTimer));
+      sliderBox?.addEventListener("mouseleave", () => resetHeroSliderTimer());
+    }
+
+    resetHeroSliderTimer();
   }
 
-  // 2) Секція «Хіти та новинки» нижче на головній
-  const hitsGrid = $("#home-hits-grid");
-  if (hitsGrid && hitItems.length) {
-    hitsGrid.innerHTML = hitItems
-      .map((p) => {
-        const av = availMeta(p.availability);
-        const img = p.images?.[0] || "";
-        return `
-        <article class="product-card" data-id="${esc(p.id)}">
-          <div class="card-media">
-            ${img ? imgTag(img, `alt="${esc(p.name)}" loading="lazy"`) : '<span class="card-fallback">◻</span>'}
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="card-brand">${esc(p.brand || catTitle(p.category_slug, p.category))}</span>
-              <span class="card-avail"><i style="background:${av.color}"></i>${av.label}</span>
-            </div>
-            <h3 class="card-title">${esc(p.name)}</h3>
-            <div class="card-foot">
-              <span class="card-price">${formatPrice(p.price)}</span>
-              <button type="button" class="card-add" data-add="${esc(p.id)}" aria-label="Додати в кошик">+</button>
-            </div>
-          </div>
-        </article>`;
-      })
-      .join("");
-  }
+  renderHomeHits("all");
 }
 
 function initStudioHero() {
-  // 1) Ротатор підзаголовка
-  const rotEl = $("#hero-rotator-text");
-  if (rotEl) {
-    const phrases = [
-      "Чохли преміум-класу з MagSafe",
-      "Захисне скло 9H · ідеальна поклейка",
-      "Швидкі GaN-зарядки та павербанки",
-      "Оригінальні аксесуари з доставкою за 1–2 дні",
-    ];
-    let pIdx = 0;
-    setInterval(() => {
-      if (document.hidden || !document.body.classList.contains("is-home-locked")) return;
-      rotEl.classList.add("is-swapping");
-      setTimeout(() => {
-        pIdx = (pIdx + 1) % phrases.length;
-        rotEl.textContent = phrases[pIdx];
-        rotEl.classList.remove("is-swapping");
-      }, 240);
-    }, 3600);
-  }
-
-  // 2) М'який параллакс карток + світлова пляма за курсором (лише десктоп, без лагів)
-  const heroEl = $("#studio-hero");
-  const glowEl = $("#hero-cursor-glow");
-  const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  if (heroEl && !prefersReduced && window.matchMedia?.("(pointer: fine)")?.matches) {
-    let rafId = 0;
-    let targetX = 0.5, targetY = 0.5;
-    heroEl.addEventListener("mousemove", (e) => {
-      const rect = heroEl.getBoundingClientRect();
-      targetX = (e.clientX - rect.left) / rect.width;
-      targetY = (e.clientY - rect.top) / rect.height;
-      if (!rafId) {
-        rafId = requestAnimationFrame(() => {
-          rafId = 0;
-          if (glowEl) {
-            glowEl.style.opacity = "1";
-            glowEl.style.transform = `translate(${targetX * 100 - 50}%, ${targetY * 100 - 50}%)`;
-          }
-          const dx = (targetX - 0.5) * 2;
-          const dy = (targetY - 0.5) * 2;
-          $$(".hero-float-card", heroEl).forEach((card) => {
-            const d = Number(card.dataset.depth || 12);
-            card.style.setProperty("--px", `${(dx * d).toFixed(1)}px`);
-            card.style.setProperty("--py", `${(dy * d).toFixed(1)}px`);
-          });
-        });
-      }
-    });
-    heroEl.addEventListener("mouseleave", () => {
-      if (glowEl) glowEl.style.opacity = "0";
-      $$(".hero-float-card", heroEl).forEach((card) => {
-        card.style.setProperty("--px", "0px");
-        card.style.setProperty("--py", "0px");
-      });
-    });
-  }
-
-  // 3) Делікатний сніг на головній (пауза поза головною та у фоновій вкладці)
-  const canvas = $("#studio-snow");
-  if (canvas) {
-    const ctx = canvas.getContext("2d");
-    let w = 0, h = 0;
-    const resize = () => {
-      w = canvas.width = canvas.offsetWidth || window.innerWidth;
-      h = canvas.height = canvas.offsetHeight || window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize, { passive: true });
-    const flakes = Array.from({ length: 42 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1 + Math.random() * 2.1,
-      vy: 0.3 + Math.random() * 0.65,
-      vx: (Math.random() - 0.5) * 0.3,
-      a: 0.22 + Math.random() * 0.45,
-    }));
-    const tick = () => {
-      if (!document.hidden && document.body.classList.contains("is-home-locked")) {
-        ctx.clearRect(0, 0, w, h);
-        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        for (const f of flakes) {
-          f.y += f.vy;
-          f.x += f.vx;
-          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-          if (f.x > w + 4) f.x = -4;
-          if (f.x < -4) f.x = w + 4;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = isDark ? `rgba(255,255,255,${f.a})` : `rgba(110,115,130,${f.a * 0.55})`;
-          ctx.fill();
-        }
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
+  // Editorial storefront hero uses CSS-driven banner slider — no heavy canvas loop needed
 }
 
 /* ---------- Init ---------- */
