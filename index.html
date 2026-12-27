@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=169">
+  <link rel="stylesheet" href="styles.css?v=170">
 </head>
 <body>
   <!-- Анімований архітектурний фон (плісе + м'яке світло) -->
@@ -149,74 +149,55 @@
       </div>
     </header>
 
-    <!-- Hero: журнальний банер-слайдер сучасного інтернет-магазину -->
-    <section class="hero editorial-hero" id="top">
-      <div class="hero-slider" id="hero-slider" aria-roledescription="carousel" aria-label="Головні пропозиції MONOLITH">
-        <div class="hero-slides" id="hero-slides"></div>
-
-        <button type="button" class="hero-slider-arrow hero-slider-prev" id="hero-slider-prev" aria-label="Попередній слайд">‹</button>
-        <button type="button" class="hero-slider-arrow hero-slider-next" id="hero-slider-next" aria-label="Наступний слайд">›</button>
-
-        <div class="hero-slider-dots" id="hero-slider-dots" role="tablist" aria-label="Слайди"></div>
-      </div>
-
-      <!-- Смуга переваг + швидкий вибір популярної моделі -->
-      <div class="editorial-strip">
-        <div class="editorial-trust">
-          <div class="editorial-trust-item">
-            <span class="live-pulse" aria-hidden="true"></span>
-            <strong id="hero-live-count">23 555+ у наявності</strong>
-          </div>
-          <div class="editorial-trust-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg>
-            <span>Нова Пошта 1–2 дні</span>
-          </div>
-          <div class="editorial-trust-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Обмін 14 днів</span>
+    <!-- Hero: чистий мінімалізм MONOLITH зі студійною візуалізацією -->
+    <section class="hero studio-hero-section" id="top">
+      <div class="studio-hero" id="studio-hero">
+        <canvas class="studio-snow" id="studio-snow" aria-hidden="true"></canvas>
+        <div class="studio-top">
+          <div class="studio-top-left">
+            <h1 class="studio-headline" id="studio-title">Мобільні<br><span>аксесуари</span></h1>
           </div>
         </div>
 
-        <div class="editorial-quick-models" id="hero-quick-models" aria-label="Популярні моделі">
-          <span class="editorial-qm-label">Популярні:</span>
-          <button type="button" class="editorial-qmodel" data-qbrand="apple" data-qmodel="iPhone 17 Pro Max">iPhone 17 Pro Max</button>
-          <button type="button" class="editorial-qmodel" data-qbrand="apple" data-qmodel="iPhone 16 Pro">iPhone 16 Pro</button>
-          <button type="button" class="editorial-qmodel" data-qbrand="samsung" data-qmodel="Galaxy S25 Ultra">Galaxy S25 Ultra</button>
-          <button type="button" class="editorial-qmodel" data-qbrand="samsung" data-qmodel="Galaxy S24 Ultra">Galaxy S24 Ultra</button>
-          <button type="button" class="editorial-qmodel" data-qbrand="apple" data-qmodel="AirPods Pro">AirPods Pro</button>
+        <div class="studio-centerpiece studio-minimal-stage">
+          <div class="studio-watermark" aria-hidden="true">MONOLITH</div>
+          <div class="studio-hero-art" id="studio-hero-art">
+            <img class="studio-art-img studio-art-light" src="assets/hero-light.jpg" alt="MONOLITH — преміальні мобільні аксесуари" fetchpriority="high" decoding="async">
+            <img class="studio-art-img studio-art-dark" src="assets/hero-dark.jpg" alt="MONOLITH — преміальні мобільні аксесуари" fetchpriority="high" decoding="async">
+          </div>
+        </div>
+
+        <div class="studio-bottom studio-bottom-centered">
+          <div class="studio-features-bar">
+            <div class="studio-feat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg>
+              <span>Нова Пошта 1–2 дні</span>
+            </div>
+            <div class="studio-feat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Перевірена наявність</span>
+            </div>
+            <div class="studio-feat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <span>Підтримка 24/7</span>
+            </div>
+            <div class="studio-feat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Актуальні ціни в грн</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Хіти продажів одразу після банера -->
-    <section class="home-hits" id="home-hits" aria-label="Хіти продажів">
-      <div class="home-cat-head">
-        <div>
-          <span class="contacts-eyebrow">ВИБІР ПОКУПЦІВ</span>
-          <h2 class="section-heading">Хіти та новинки</h2>
-        </div>
-        <div class="home-hits-controls">
-          <div class="home-hits-tabs" id="home-hits-tabs" role="tablist">
-            <button type="button" class="hits-tab active" data-hits-cat="all">Усі</button>
-            <button type="button" class="hits-tab" data-hits-cat="cases">Чохли</button>
-            <button type="button" class="hits-tab" data-hits-cat="glass">Скло</button>
-            <button type="button" class="hits-tab" data-hits-cat="charging">Зарядки</button>
-            <button type="button" class="hits-tab" data-hits-cat="audio">Аудіо</button>
-          </div>
-          <button type="button" class="btn btn-ghost" id="home-hits-all-btn">Увесь каталог →</button>
-        </div>
-      </div>
-      <div class="home-hits-grid" id="home-hits-grid"></div>
-    </section>
-
-    <!-- Преміальна сітка 11 категорій на головній -->
-    <section class="home-categories" id="home-categories" aria-label="Категорії товарів">
+    <!-- Преміальна сітка 11 категорій (прихована на чистому мінімалістичному головному екрані) -->
+    <section class="home-categories" id="home-categories" aria-label="Категорії товарів" hidden>
       <div class="home-cat-head">
         <div>
           <span class="contacts-eyebrow">АСОРТИМЕНТ MONOLITH</span>
-          <h2 class="section-heading">Популярні категорії</h2>
+          <h2 class="section-heading">Категорії товарів</h2>
         </div>
-        <button type="button" class="btn btn-ghost" id="home-open-all-catalog">Усі категорії →</button>
+        <button type="button" class="btn btn-ghost" id="home-open-all-catalog">Увесь каталог →</button>
       </div>
       <div class="home-cat-grid" id="home-cat-grid"></div>
     </section>
@@ -531,6 +512,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=168"></script>
+  <script src="app.js?v=170"></script>
 </body>
 </html>
