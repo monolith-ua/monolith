@@ -2975,8 +2975,9 @@ button:active:not(:disabled),
 }
 
 /* ---------- Editorial High-Contrast Storefront Hero Slider ---------- */
+body.is-home-locked .hero.editorial-hero,
 .editorial-hero {
-  padding-top: 84px !important;
+  padding-top: 96px !important;
   margin-bottom: 42px;
 }
 
@@ -3411,8 +3412,9 @@ button:active:not(:disabled),
 }
 
 @media (max-width: 768px) {
+  body.is-home-locked .hero.editorial-hero,
   .editorial-hero {
-    padding-top: 68px !important;
+    padding-top: 74px !important;
     margin-bottom: 28px;
   }
   .hero-slider {
