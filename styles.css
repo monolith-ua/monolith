@@ -2994,8 +2994,8 @@ button:active:not(:disabled),
   --my: 0px;
   position: relative;
   z-index: 2;
-  width: min(760px, 84vw);
-  max-height: 56vh;
+  width: min(560px, 76vw);
+  max-height: 52vh;
   display: grid;
   place-items: center;
   transform: translate3d(var(--mx), var(--my), 0);
@@ -3005,27 +3005,19 @@ button:active:not(:disabled),
 }
 
 .studio-art-img {
-  display: none;
+  display: block;
   width: 100%;
   height: auto;
-  max-height: 54vh;
+  max-height: 50vh;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
+  filter: drop-shadow(0 28px 42px rgba(17, 17, 20, 0.22));
   animation: minimalFloat 7s ease-in-out infinite;
 }
 
-[data-theme="light"] .studio-art-light {
-  display: block;
-  mix-blend-mode: multiply;
-  filter: contrast(1.04) saturate(1.02);
-}
-
-[data-theme="dark"] .studio-art-dark {
-  display: block;
-  mix-blend-mode: lighten;
-  mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 52%, transparent 95%);
-  -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 52%, transparent 95%);
+[data-theme="dark"] .studio-art-img {
+  filter: drop-shadow(0 30px 54px rgba(0, 0, 0, 0.72)) brightness(1.06) contrast(1.04);
 }
 
 @keyframes minimalFloat {
