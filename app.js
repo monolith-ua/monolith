@@ -136,6 +136,7 @@ function syncBodyScrollLock() {
 let toastTimer = null;
 function toast(msg) {
   const el = $("#toast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
@@ -145,7 +146,8 @@ function toast(msg) {
 /* ---------- Cart Storage ---------- */
 function loadCart() {
   try {
-    return JSON.parse(localStorage.getItem("monolith_cart") || "[]");
+    const parsed = JSON.parse(localStorage.getItem("monolith_cart") || "[]");
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
@@ -162,10 +164,18 @@ function canBuyProduct(p) {
 
 function askManagerAboutProduct(product) {
   if (!product) return;
-  $("#product-backdrop").hidden = true;
+  const prodBackdrop = $("#product-backdrop");
+  if (prodBackdrop) {
+    clearTimeout(prodBackdrop._hideTimer);
+    prodBackdrop.classList.remove("is-closing");
+    prodBackdrop.hidden = true;
+  }
   syncBodyScrollLock();
   const contacts = $("#contacts");
-  if (contacts) contacts.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (contacts) {
+    if (contacts.hidden) setView("contacts");
+    contacts.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   const form = $("#contact-form");
   if (form?.elements?.message) {
     form.elements.message.value = `Доброго дня! Цікавить актуальна ціна та замовлення товару: ${product.name} (Артикул: ${product.sku})`;
@@ -181,14 +191,28 @@ function reconcileCart() {
   for (const item of state.cart) {
     const prod = byId.get(item.id);
     if (!prod || !canBuyProduct(prod)) continue;
+    const rawKey = String(item.cartKey || "");
+    const variantNote = String(
+      item.variantNote ?? (rawKey.includes("#") ? rawKey.slice(rawKey.indexOf("#") + 1) : "")
+    );
+    let variantImage = "";
+    if (variantNote && Array.isArray(prod.variants) && prod.variants.length) {
+      const matchedVar = prod.variants.find((v) => v.name === variantNote);
+      if (matchedVar) {
+        if (!matchedVar.in_stock) continue;
+        variantImage = matchedVar.image || "";
+      }
+    }
     const qty = Math.max(1, Math.min(99, Math.floor(Number(item.qty) || 1)));
     cleaned.push({
       id: prod.id,
+      cartKey: variantNote ? `${prod.id}#${variantNote}` : prod.id,
+      variantNote,
       supplier: prod.supplier || "",
-      name: prod.name,
+      name: variantNote ? `${prod.name} (${variantNote})` : prod.name,
       price: Number(prod.price),
       cost_price: Number(prod.cost_price) || 0,
-      image: prod.images?.[0] || item.image || "",
+      image: variantImage || (variantNote ? item.image : "") || prod.images?.[0] || item.image || "",
       sku: prod.sku,
       qty,
     });
@@ -218,6 +242,7 @@ function addToCart(productId, qty = 1, customImage = null, variantNote = "") {
     state.cart.push({
       id: product.id,
       cartKey,
+      variantNote: variantNote || "",
       supplier: product.supplier || "",
       name: variantNote ? `${product.name} (${variantNote})` : product.name,
       price: Number(product.price),
@@ -234,7 +259,7 @@ function addToCart(productId, qty = 1, customImage = null, variantNote = "") {
 function updateCartQty(cartKey, delta) {
   const item = state.cart.find((c) => (c.cartKey || c.id) === cartKey);
   if (!item) return;
-  item.qty += delta;
+  item.qty = Math.min(99, item.qty + delta);
   if (item.qty <= 0) {
     state.cart = state.cart.filter((c) => (c.cartKey || c.id) !== cartKey);
   }
@@ -663,9 +688,12 @@ function renderCategories() {
   const mfgGroup = $("#mfg-row-group");
   const mfgBar = $("#mfg-bar");
   if (mfgGroup && mfgBar) {
-    const catPool = state.category !== "all"
-      ? pool.filter((p) => p.category_slug === state.category)
-      : pool;
+    const mainCatObj = state.categoryGrouped ? MAIN_11_CATEGORIES.find((c) => c.id === state.category) : null;
+    const catPool = mainCatObj
+      ? pool.filter((p) => mainCatObj.slugs.includes(p.category_slug))
+      : state.category !== "all"
+        ? pool.filter((p) => p.category_slug === state.category)
+        : pool;
     const mfgCounts = new Map();
     for (const p of catPool) {
       const b = String(p.brand || "").trim();
@@ -676,11 +704,15 @@ function renderCategories() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 30);
 
-    if (mfgs.length > 1) {
+    const hasActiveMfg = state.manufacturer && state.manufacturer !== "all";
+    if (mfgs.length > 1 || hasActiveMfg) {
       mfgGroup.hidden = false;
       const mPills = [{ slug: "all", title: "Усі виробники", count: catPool.length }];
       for (const [name, cnt] of mfgs) {
         mPills.push({ slug: name, title: name, count: cnt });
+      }
+      if (hasActiveMfg && !mfgs.some(([n]) => n === state.manufacturer)) {
+        mPills.push({ slug: state.manufacturer, title: state.manufacturer, count: mfgCounts.get(state.manufacturer) || 0 });
       }
       mfgBar.innerHTML = mPills
         .map(
@@ -698,6 +730,10 @@ function renderCategories() {
   }
 
   renderMegaCatalog();
+  requestAnimationFrame(() => {
+    syncTrackArrows("#category-bar", "#cat-prev", "#cat-next");
+    syncTrackArrows("#mfg-bar", "#mfg-prev", "#mfg-next");
+  });
 }
 
 function renderGrid() {
@@ -981,8 +1017,9 @@ function openProductModal(id) {
     }
   }
 
+  const allVarsOos = Boolean(realVariants && !realVariants.some((v) => v.in_stock));
   let modalBtnHtml = `<button class="btn btn-primary btn-full" id="modal-add-btn">Додати в кошик</button>`;
-  if (!inStock) {
+  if (!inStock || allVarsOos) {
     modalBtnHtml = `<button class="btn btn-primary btn-full" disabled>Немає в наявності</button>`;
   } else if (!hasPrice) {
     modalBtnHtml = `<button class="btn btn-primary btn-full" id="modal-ask-btn">Уточнити ціну у менеджера</button>`;
@@ -1037,8 +1074,7 @@ function openProductModal(id) {
     </div>
   `;
 
-  $("#product-backdrop").hidden = false;
-  syncBodyScrollLock();
+  showOverlay($("#product-backdrop"));
 
   $$("#product-modal [data-variant-id]").forEach((btn) => {
     btn.onclick = () => {
@@ -1061,7 +1097,8 @@ function openProductModal(id) {
       const lbl = $("#detail-var-label");
       if (lbl) lbl.textContent = v.name;
       const main = $("#detail-main-img");
-      if (main && v.image) main.src = v.image;
+      const nextSrc = v.image || images[0] || "";
+      if (main && nextSrc) main.src = nextSrc;
     };
   });
 
@@ -1070,8 +1107,12 @@ function openProductModal(id) {
     mainStage.onclick = () => {
       const mainImg = $("#detail-main-img");
       if (!mainImg || !mainImg.src) return;
+      $(".img-lightbox")?.remove();
       const lb = document.createElement("div");
       lb.className = "img-lightbox";
+      lb.setAttribute("role", "dialog");
+      lb.setAttribute("aria-modal", "true");
+      lb.setAttribute("aria-label", p.name || "Перегляд фото");
       lb.innerHTML = `<div class="img-lightbox-box"><img src="${esc(mainImg.src)}" alt="${esc(p.name)}" referrerpolicy="no-referrer"></div>`;
       const closeLb = () => lb.remove();
       lb.onclick = closeLb;
@@ -1099,8 +1140,7 @@ function openProductModal(id) {
         const chosenImg = images[selectedImgIdx] || images[0] || "";
         addToCart(p.id, 1, chosenImg, "");
       }
-      $("#product-backdrop").hidden = true;
-      syncBodyScrollLock();
+      animatedHide($("#product-backdrop"), 240, syncBodyScrollLock);
     };
   }
   const askBtn = $("#modal-ask-btn");
@@ -1110,10 +1150,17 @@ function openProductModal(id) {
 }
 
 /* ---------- Cart Drawer ---------- */
+function showOverlay(el) {
+  if (!el) return;
+  clearTimeout(el._hideTimer);
+  el.classList.remove("is-closing");
+  el.hidden = false;
+  syncBodyScrollLock();
+}
+
 function openCartDrawer() {
   renderCartDrawer();
-  $("#cart-backdrop").hidden = false;
-  syncBodyScrollLock();
+  showOverlay($("#cart-backdrop"));
 }
 
 function animatedHide(el, ms = 260, after) {
@@ -1212,6 +1259,7 @@ async function npDirect(model, method, props) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ apiKey: "", modelName: model, calledMethod: method, methodProperties: props }),
   });
+  if (!res.ok) throw new Error(`NP API error: ${res.status}`);
   const data = await res.json();
   return data.success ? (data.data || []) : [];
 }
@@ -1383,7 +1431,8 @@ function isValidUaPhone(val) {
 
 function bindPhoneMask(input) {
   if (!input) return;
-  input.addEventListener("input", () => {
+  input.addEventListener("input", (e) => {
+    if (e.inputType === "deleteContentBackward" && /^\+380 \(\d{2}$/.test(input.value)) return;
     input.value = formatUaPhone(input.value);
   });
   input.addEventListener("focus", () => {
@@ -1466,8 +1515,7 @@ function openCheckoutModal() {
       </form>
     </div>
   `;
-  $("#checkout-backdrop").hidden = false;
-  syncBodyScrollLock();
+  showOverlay($("#checkout-backdrop"));
 
   const form = $("#checkout-form");
   bindPhoneMask(form.querySelector(".ua-phone"));
@@ -1490,6 +1538,7 @@ function openCheckoutModal() {
   const isNpPickup = () => deliverySel.value === "np_branch" || deliverySel.value === "np_postomat";
 
   const updateDeliveryUI = () => {
+    branchList.hidden = true;
     if (deliverySel.value === "np_branch") {
       branchLabel.textContent = "Оберіть відділення «Нова Пошта» *";
       branchInput.placeholder = selectedCityRef ? "Введіть номер або вулицю відділення…" : "Спочатку оберіть місто…";
@@ -1499,15 +1548,16 @@ function openCheckoutModal() {
     } else {
       branchLabel.textContent = "Адреса доставки кур'єром *";
       branchInput.placeholder = "Вулиця, будинок, квартира";
-      branchList.hidden = true;
     }
     branchInput.value = "";
   };
   deliverySel.addEventListener("change", updateDeliveryUI);
 
   let cityTimer = null;
+  let cityReqId = 0;
   cityInput.addEventListener("input", () => {
     selectedCityRef = "";
+    const reqId = ++cityReqId;
     const q = cityInput.value.trim();
     clearTimeout(cityTimer);
     if (q.length < 2) {
@@ -1517,6 +1567,7 @@ function openCheckoutModal() {
     cityTimer = setTimeout(async () => {
       try {
         const items = await npFetchCities(q);
+        if (reqId !== cityReqId || cityInput.value.trim().length < 2) return;
         if (!items.length) {
           cityList.innerHTML = `<div class="np-empty">Місто не знайдено</div>`;
         } else {
@@ -1530,7 +1581,9 @@ function openCheckoutModal() {
         }
         cityList.hidden = false;
       } catch {
-        cityList.hidden = true;
+        if (reqId !== cityReqId) return;
+        cityList.innerHTML = `<div class="np-empty">Не вдалося завантажити — введіть місто вручну</div>`;
+        cityList.hidden = false;
       }
     }, 220);
   });
@@ -1547,15 +1600,18 @@ function openCheckoutModal() {
   });
 
   let whTimer = null;
+  let whReqId = 0;
   async function loadWarehouses(q) {
     if (!selectedCityRef || !isNpPickup()) {
       branchList.hidden = true;
       return;
     }
+    const reqId = ++whReqId;
     branchList.innerHTML = `<div class="np-empty">Завантаження відділень…</div>`;
     branchList.hidden = false;
     try {
       const items = await npFetchWarehouses(selectedCityRef, deliverySel.value, q);
+      if (reqId !== whReqId || !isNpPickup()) return;
       if (!items.length) {
         branchList.innerHTML = `<div class="np-empty">Відділень не знайдено</div>`;
       } else {
@@ -1564,7 +1620,9 @@ function openCheckoutModal() {
           .join("");
       }
     } catch {
-      branchList.hidden = true;
+      if (reqId !== whReqId) return;
+      branchList.innerHTML = `<div class="np-empty">Не вдалося завантажити — введіть адресу вручну</div>`;
+      branchList.hidden = false;
     }
   }
 
@@ -1583,12 +1641,14 @@ function openCheckoutModal() {
     branchList.hidden = true;
   });
 
-  form.addEventListener("click", (e) => {
+  const hideNpDropdownsOutside = (e) => {
     if (!e.target.closest(".np-wrap")) {
       cityList.hidden = true;
       branchList.hidden = true;
     }
-  });
+  };
+  form.addEventListener("click", hideNpDropdownsOutside);
+  form.addEventListener("focusin", hideNpDropdownsOutside);
 
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -1811,8 +1871,7 @@ async function initAuth() {
   }
 
   if (isRecoveryHash) {
-    $("#account-backdrop").hidden = false;
-    syncBodyScrollLock();
+    showOverlay($("#account-backdrop"));
     renderNewPasswordModal();
   }
 
@@ -1820,8 +1879,7 @@ async function initAuth() {
     const u = session?.user || null;
     if (event === "PASSWORD_RECOVERY") {
       state.user = u;
-      $("#account-backdrop").hidden = false;
-      syncBodyScrollLock();
+      showOverlay($("#account-backdrop"));
       renderNewPasswordModal();
       return;
     }
@@ -1846,12 +1904,11 @@ async function initAuth() {
 function openAccountModal(defaultTab = "login") {
   const backdrop = $("#account-backdrop");
   const modal = $("#account-modal");
-  backdrop.hidden = false;
-  syncBodyScrollLock();
+  showOverlay(backdrop);
 
   if (!sb) {
     modal.innerHTML = `
-      <div class="modal-head"><h2>Акаунт</h2><button class="icon-btn" data-close-account>✕</button></div>
+      <div class="modal-head"><h2>Акаунт</h2><button class="icon-btn" data-close-account aria-label="Закрити">✕</button></div>
       <div class="modal-body"><p>Сервіс авторизації тимчасово недоступний.</p></div>`;
     return;
   }
@@ -2268,6 +2325,7 @@ async function renderCabinetModal(tab = "profile") {
   });
 
   const box = $("#cabinet-content");
+  box.dataset.activeTab = tab;
   if (tab === "profile") {
     box.innerHTML = `
       <p style="margin:0 0 14px;font-size:12.5px;color:var(--ink-muted)">Email: <strong>${esc(state.user.email)}</strong></p>
@@ -2298,19 +2356,27 @@ async function renderCabinetModal(tab = "profile") {
     const saveBtn = $("#profile-save-btn");
 
     async function doSaveProfile(updated) {
-      // Зберігаємо також у user_metadata (працює завжди, навіть якщо SQL таблиця ще не створена)
+      const yesBtn = $("#phone-confirm-yes");
+      if (saveBtn) saveBtn.disabled = true;
+      if (yesBtn) yesBtn.disabled = true;
       try {
-        await sb.auth.updateUser({
-          data: { full_name: updated.full_name, phone: updated.phone },
-        });
-      } catch {}
-      try {
-        await sb.from("profiles").upsert(updated);
-      } catch {}
-      state.profile = updated;
-      confirmBox.style.display = "none";
-      saveBtn.style.display = "";
-      toast("Профіль збережено");
+        // Зберігаємо також у user_metadata (працює завжди, навіть якщо SQL таблиця ще не створена)
+        try {
+          await sb.auth.updateUser({
+            data: { full_name: updated.full_name, phone: updated.phone },
+          });
+        } catch {}
+        try {
+          await sb.from("profiles").upsert(updated);
+        } catch {}
+        state.profile = { ...(state.profile || {}), ...updated };
+        if (confirmBox) confirmBox.style.display = "none";
+        if (saveBtn) saveBtn.style.display = "";
+        toast("Профіль збережено");
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+        if (yesBtn) yesBtn.disabled = false;
+      }
     }
 
     $("#profile-form").onsubmit = async (e) => {
@@ -2338,7 +2404,8 @@ async function renderCabinetModal(tab = "profile") {
       };
 
       // Якщо номер вказано або змінено — просимо підтвердити
-      if (phone && phone !== (prof.phone || "")) {
+      const prevPhone = formatUaPhone(state.profile?.phone || "");
+      if (phone && phone !== prevPhone) {
         confirmText.innerHTML = `Ви впевнені, що номер <strong>${esc(phone)}</strong> вказано вірно?`;
         confirmBox.style.display = "flex";
         saveBtn.style.display = "none";
@@ -2358,7 +2425,7 @@ async function renderCabinetModal(tab = "profile") {
       state.user = null;
       state.profile = null;
       updateAccountUI();
-      $("#account-backdrop").hidden = true;
+      animatedHide($("#account-backdrop"), 240, syncBodyScrollLock);
       toast("Ви вийшли з акаунту");
     };
   } else {
@@ -2371,6 +2438,7 @@ async function renderCabinetModal(tab = "profile") {
         .order("created_at", { ascending: false })
         .limit(30);
       if (error) throw error;
+      if (box.dataset.activeTab !== "orders") return;
       if (!data || !data.length) {
         box.innerHTML = `<p style="text-align:center;color:var(--ink-muted);padding:28px 0">У вас ще немає замовлень.</p>`;
       } else {
@@ -2393,16 +2461,78 @@ async function renderCabinetModal(tab = "profile") {
           .join("");
       }
     } catch {
+      if (box.dataset.activeTab !== "orders") return;
       box.innerHTML = `<p style="color:var(--ink-muted);font-size:13px">Не вдалося завантажити історію замовлень.</p>`;
     }
   }
 }
 
 /* ---------- Events ---------- */
+function closeMobileMenu() {
+  const mobDrawer = $("#mobile-menu-drawer");
+  const mobMenuBtn = $("#mobile-menu-btn");
+  if (mobDrawer) mobDrawer.hidden = true;
+  if (mobMenuBtn) mobMenuBtn.setAttribute("aria-expanded", "false");
+}
+
+function closeMobileSearch({ clearInput = false } = {}) {
+  const msBar = $("#mobile-search-bar");
+  const msBtn = $("#mobile-search-btn");
+  if (msBar) msBar.hidden = true;
+  if (msBtn) msBtn.setAttribute("aria-expanded", "false");
+  if (clearInput) {
+    const msInput = $("#mobile-search-input");
+    if (msInput) msInput.value = "";
+  }
+}
+
+function closeHeaderMenus({ keepMobileSearch = false } = {}) {
+  closeMegaCatalog();
+  closeMegaModels();
+  closeMobileMenu();
+  if (!keepMobileSearch) closeMobileSearch();
+}
+
+function syncTrackArrows(barId, prevId, nextId) {
+  const bar = $(barId);
+  const prev = $(prevId);
+  const next = $(nextId);
+  if (!bar || !prev || !next) return;
+  const overflows = bar.scrollWidth > bar.clientWidth + 2;
+  prev.hidden = !overflows;
+  next.hidden = !overflows;
+  prev.style.display = overflows ? "" : "none";
+  next.style.display = overflows ? "" : "none";
+  prev.disabled = !overflows || bar.scrollLeft <= 2;
+  next.disabled = !overflows || bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 2;
+}
+
+function syncAllTrackArrows() {
+  syncTrackArrows("#category-bar", "#cat-prev", "#cat-next");
+  syncTrackArrows("#mfg-bar", "#mfg-prev", "#mfg-next");
+  syncTrackArrows("#subcat-bar", "#subcat-prev", "#subcat-next");
+}
+
+function syncCatalogTitle() {
+  const titleEl = $("#catalog-title");
+  if (!titleEl) return;
+  const mainCat = state.categoryGrouped ? MAIN_11_CATEGORIES.find((c) => c.id === state.category) : null;
+  titleEl.textContent = mainCat ? mainCat.title : (state.category === "all" ? "Увесь каталог" : catTitle(state.category));
+}
+
 function bindEvents() {
-  $("#theme-toggle").onclick = toggleTheme;
-  $("#account-btn").onclick = () => openAccountModal("login");
-  $("#cart-open").onclick = openCartDrawer;
+  $("#theme-toggle").onclick = () => {
+    closeHeaderMenus();
+    toggleTheme();
+  };
+  $("#account-btn").onclick = () => {
+    closeHeaderMenus();
+    openAccountModal("login");
+  };
+  $("#cart-open").onclick = () => {
+    closeHeaderMenus();
+    openCartDrawer();
+  };
   $("#cart-close").onclick = closeCartDrawer;
   $("#cart-clear").onclick = () => {
     if (!state.cart.length) return;
@@ -2452,23 +2582,43 @@ function bindEvents() {
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      animatedHide($("#product-backdrop"), 240, syncBodyScrollLock);
-      animatedHide($("#checkout-backdrop"), 240, syncBodyScrollLock);
-      animatedHide($("#account-backdrop"), 240, syncBodyScrollLock);
-      closeCartDrawer();
+    if (e.key !== "Escape") return;
+    const lb = $(".img-lightbox");
+    if (lb) {
+      lb.remove();
+      return;
     }
+    animatedHide($("#product-backdrop"), 240, syncBodyScrollLock);
+    animatedHide($("#checkout-backdrop"), 240, syncBodyScrollLock);
+    animatedHide($("#account-backdrop"), 240, syncBodyScrollLock);
+    closeCartDrawer();
+    closeHeaderMenus();
   });
 
   // Mobile search toggle
-  $("#mobile-search-btn").onclick = () => {
-    const bar = $("#mobile-search-bar");
-    bar.hidden = !bar.hidden;
-    if (!bar.hidden) $("#mobile-search-input").focus();
+  const mobSearchBtn = $("#mobile-search-btn");
+  const mobSearchBar = $("#mobile-search-bar");
+  mobSearchBtn.setAttribute("aria-expanded", "false");
+  mobSearchBtn.onclick = () => {
+    const willOpen = mobSearchBar.hidden;
+    if (willOpen) {
+      closeHeaderMenus({ keepMobileSearch: true });
+      mobSearchBar.hidden = false;
+      mobSearchBtn.setAttribute("aria-expanded", "true");
+      $("#mobile-search-input").focus();
+    } else {
+      closeMobileSearch();
+    }
   };
   $("#mobile-search-close").onclick = () => {
-    $("#mobile-search-bar").hidden = true;
+    closeMobileSearch({ clearInput: true });
   };
+  // Close mobile search on outside click (not touchstart, to avoid shifting in-flow layout mid-tap)
+  document.addEventListener("click", (e) => {
+    if (!mobSearchBar.hidden && !mobSearchBar.contains(e.target) && !mobSearchBtn.contains(e.target)) {
+      closeMobileSearch();
+    }
+  });
 
   let searchTimer = null;
   const scrollToCatalog = () => {
@@ -2484,15 +2634,24 @@ function bindEvents() {
     if ($("#search-input").value !== val) $("#search-input").value = val;
     if ($("#mobile-search-input").value !== val) $("#mobile-search-input").value = val;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => applyFilters(true), 180);
+    searchTimer = setTimeout(() => {
+      if (val.trim()) {
+        closeMegaCatalog();
+        closeMegaModels();
+        closeMobileMenu();
+        if ($("#catalog")?.hidden) setView("catalog");
+      }
+      applyFilters(true);
+    }, 180);
   };
   const onSearchKey = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       clearTimeout(searchTimer);
+      closeHeaderMenus();
+      if ($("#catalog")?.hidden) setView("catalog");
       applyFilters(true);
       scrollToCatalog();
-      $("#mobile-search-bar").hidden = true;
     }
   };
   $("#search-input").addEventListener("input", (e) => onSearch(e.target.value));
@@ -2510,6 +2669,8 @@ function bindEvents() {
   $("#filter-available").addEventListener("change", (e) => {
     state.onlyAvailable = e.target.checked;
     applyFilters(true);
+    if (!$("#mega-models")?.hidden) renderMegaModels();
+    if (!$("#brand-hub")?.hidden && state.brand) renderBrandHub();
   });
 
   $("#category-bar").addEventListener("click", (e) => {
@@ -2526,6 +2687,7 @@ function bindEvents() {
     state.categoryGrouped = false;
     state.subcategory = null;
     state.manufacturer = "all";
+    syncCatalogTitle();
     applyFilters(true);
   });
 
@@ -2565,6 +2727,16 @@ function bindEvents() {
   $("#cat-next")?.addEventListener("click", () => {
     $("#category-bar").scrollBy({ left: 280, behavior: "smooth" });
   });
+
+  $("#category-bar")?.addEventListener("scroll", () => syncTrackArrows("#category-bar", "#cat-prev", "#cat-next"), { passive: true });
+  $("#mfg-bar")?.addEventListener("scroll", () => syncTrackArrows("#mfg-bar", "#mfg-prev", "#mfg-next"), { passive: true });
+  $("#subcat-bar")?.addEventListener("scroll", () => syncTrackArrows("#subcat-bar", "#subcat-prev", "#subcat-next"), { passive: true });
+
+  let arrowResizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(arrowResizeTimer);
+    arrowResizeTimer = setTimeout(syncAllTrackArrows, 120);
+  }, { passive: true });
 
   $("#product-grid").addEventListener("click", (e) => {
     const askBtn = e.target.closest("[data-ask]");
@@ -2612,6 +2784,9 @@ function bindEvents() {
 
   $("#reset-filters").onclick = () => {
     state.category = "all";
+    state.categoryGrouped = false;
+    state.subcategory = null;
+    state.manufacturer = "all";
     state.brand = null;
     state.model = null;
     state.brandModelFilter = "";
@@ -2622,6 +2797,7 @@ function bindEvents() {
     $("#mobile-search-input").value = "";
     const hub = $("#brand-hub");
     if (hub) hub.hidden = true;
+    syncCatalogTitle();
     renderActiveModelBar();
     applyFilters(true);
   };
@@ -2705,7 +2881,7 @@ function formatModelLabel(raw, brandSlug) {
 }
 
 function modelSortScore(label) {
-  const l = label.toLowerCase();
+  const l = label.toLowerCase().replace(/(\d)(pro|max|plus|mini|air|ultra)\b/g, "$1 $2");
   // Apple: чіткий порядок від найновішого iPhone до старіших, потім Duo, iPad, AirPods, Watch, MacBook
   if (l.startsWith("iphone")) {
     if (l.startsWith("iphone duo")) return 9950;
@@ -2821,13 +2997,24 @@ function modelSortScore(label) {
   return primary + gen * 10 + tier;
 }
 
+function getBrandCount(entry) {
+  if (!entry) return 0;
+  return state.onlyAvailable ? entry.inStockIds.size : entry.allIds.size;
+}
+
+function getModelCount(m) {
+  if (!m) return 0;
+  return state.onlyAvailable ? m.inStockIds.size : m.ids.size;
+}
+
 function buildBrandIndex() {
   brandIndex = {};
   const bySlug = new Map();
   for (const b of BRAND_LIST) {
-    bySlug.set(b.slug, { meta: b, allIds: new Set(), modelsMap: new Map() });
+    bySlug.set(b.slug, { meta: b, allIds: new Set(), inStockIds: new Set(), modelsMap: new Map() });
   }
   for (const p of state.allProducts) {
+    const ok = isInStock(p);
     if (Array.isArray(p.m) && p.m.length) {
       for (const tag of p.m) {
         const idx = tag.indexOf(":");
@@ -2837,15 +3024,20 @@ function buildBrandIndex() {
         const bucket = bySlug.get(slug);
         if (!bucket || !label) continue;
         bucket.allIds.add(p.id);
+        if (ok) bucket.inStockIds.add(p.id);
         const lk = label.toLowerCase();
-        if (!bucket.modelsMap.has(lk)) bucket.modelsMap.set(lk, { label, ids: new Set() });
-        bucket.modelsMap.get(lk).ids.add(p.id);
+        if (!bucket.modelsMap.has(lk)) bucket.modelsMap.set(lk, { label, ids: new Set(), inStockIds: new Set() });
+        const entry = bucket.modelsMap.get(lk);
+        entry.ids.add(p.id);
+        if (ok) entry.inStockIds.add(p.id);
       }
     } else if (p.brand) {
       const bl = String(p.brand).toLowerCase();
       for (const b of BRAND_LIST) {
         if (bl === b.slug || bl.includes(b.slug)) {
-          bySlug.get(b.slug).allIds.add(p.id);
+          const bucket = bySlug.get(b.slug);
+          bucket.allIds.add(p.id);
+          if (ok) bucket.inStockIds.add(p.id);
         }
       }
     }
@@ -2856,7 +3048,7 @@ function buildBrandIndex() {
       const diff = modelSortScore(b2.label) - modelSortScore(a.label);
       return diff !== 0 ? diff : b2.ids.size - a.ids.size;
     });
-    brandIndex[b.slug] = { meta: b, allIds: bucket.allIds, models };
+    brandIndex[b.slug] = { meta: b, allIds: bucket.allIds, inStockIds: bucket.inStockIds, models };
   }
 }
 
@@ -2883,7 +3075,7 @@ function renderBrandDropdown() {
   const list = $("#dropdown-brand-list");
   if (!list) return;
   list.innerHTML = BRAND_LIST.map((b) => {
-    const cnt = brandIndex[b.slug]?.allIds.size || 0;
+    const cnt = getBrandCount(brandIndex[b.slug]);
     return `
       <button type="button" class="dropdown-brand-item" data-brand="${esc(b.slug)}">
         <span>${esc(b.name)}</span>
@@ -2927,8 +3119,12 @@ function openBrandPage(brandSlug) {
   state.model = null;
   state.brandModelFilter = "";
   state.category = "all";
+  state.categoryGrouped = false;
+  state.subcategory = null;
+  state.manufacturer = "all";
   renderBrandHub();
   renderActiveModelBar();
+  syncCatalogTitle();
   applyFilters(true);
   const hub = $("#brand-hub");
   if (hub) {
@@ -2938,11 +3134,21 @@ function openBrandPage(brandSlug) {
 }
 
 function selectBrandModel(brandSlug, modelLabel) {
+  closeMegaModels({ immediate: true });
   state.brand = brandSlug;
   state.model = modelLabel || null;
   state.category = "all";
+  state.categoryGrouped = false;
+  state.subcategory = null;
+  state.manufacturer = "all";
+  state.search = "";
+  const sInput = $("#search-input");
+  if (sInput) sInput.value = "";
+  const msInput = $("#mobile-search-input");
+  if (msInput) msInput.value = "";
   renderBrandHub();
   renderActiveModelBar();
+  syncCatalogTitle();
   applyFilters(true);
   const cat = $("#catalog");
   if (cat) cat.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2959,6 +3165,7 @@ function clearBrandFilter(scrollToCatalog = false) {
   const hub = $("#brand-hub");
   if (hub) hub.hidden = true;
   renderActiveModelBar();
+  syncCatalogTitle();
   applyFilters(true);
   if (scrollToCatalog) {
     const cat = $("#catalog");
@@ -2971,9 +3178,10 @@ function renderBrandHub() {
   if (!hub || !state.brand || !brandIndex[state.brand]) return;
   const entry = brandIndex[state.brand];
   const q = state.brandModelFilter.trim().toLowerCase();
-  const visibleModels = q
-    ? entry.models.filter((m) => m.label.toLowerCase().includes(q))
-    : entry.models;
+  const visibleModels = entry.models.filter((m) => {
+    if (q && !m.label.toLowerCase().includes(q)) return false;
+    return !state.onlyAvailable || m.inStockIds.size > 0 || state.model === m.label;
+  });
 
   hub.innerHTML = `
     <div class="brand-hub-card">
@@ -2993,7 +3201,7 @@ function renderBrandHub() {
         </div>
         <div class="brand-hub-actions">
           <button type="button" class="btn btn-primary" id="brand-show-all">
-            Усі товари ${esc(entry.meta.name)} (${nf.format(entry.allIds.size)})
+            Усі товари ${esc(entry.meta.name)} (${nf.format(getBrandCount(entry))})
           </button>
           <button type="button" class="btn btn-ghost" id="brand-close-hub">← Увесь каталог</button>
         </div>
@@ -3015,7 +3223,7 @@ function renderBrandHub() {
                   (m) => `
                 <button type="button" class="model-chip ${state.model === m.label ? "active" : ""}" data-model="${esc(m.label)}">
                   <span>${esc(m.label)}</span>
-                  <span class="model-chip-cnt">${m.ids.size}</span>
+                  <span class="model-chip-cnt">${getModelCount(m)}</span>
                 </button>`
                 )
                 .join("")
@@ -3042,7 +3250,7 @@ function renderBrandHub() {
       const nextInp = $("#brand-model-search", hub);
       if (nextInp) {
         nextInp.focus();
-        nextInp.setSelectionRange(pos, pos);
+        if (pos != null) nextInp.setSelectionRange(pos, pos);
       }
     };
   }
@@ -3078,7 +3286,11 @@ function renderActiveModelBar() {
     chBtn.onclick = (e) => {
       e.stopPropagation();
       activeMegaModelBrand = state.brand;
+      const ms = $("#mega-model-search");
+      if (ms) ms.value = "";
       closeMegaCatalog();
+      closeMobileMenu();
+      closeMobileSearch();
       renderMegaModels();
       const menu = $("#mega-models");
       const btn = $("#nav-models-btn");
@@ -3258,6 +3470,7 @@ function renderSubcategories() {
       </button>`
     )
     .join("");
+  requestAnimationFrame(() => syncTrackArrows("#subcat-bar", "#subcat-prev", "#subcat-next"));
 }
 
 /* ---------- Header Mega Catalog ---------- */
@@ -3289,41 +3502,50 @@ const MEGA_CAT_ICONS = {
   other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>',
 };
 
-function closeMegaPanel(menu, btn) {
+function closeMegaPanel(menu, btn, { immediate = false } = {}) {
   if (!menu || !btn) return;
+  menu._open = false;
   menu.classList.remove("is-visible");
   btn.classList.remove("is-open");
   btn.setAttribute("aria-expanded", "false");
   clearTimeout(menu._closeTimer);
+  if (immediate) {
+    menu.hidden = true;
+    return;
+  }
   menu._closeTimer = setTimeout(() => {
-    if (!menu.classList.contains("is-visible")) menu.hidden = true;
+    if (!menu._open) menu.hidden = true;
   }, 270);
 }
 
 function openMegaPanel(menu, btn) {
   if (!menu || !btn) return;
+  closeMobileMenu();
+  closeMobileSearch();
   clearTimeout(menu._closeTimer);
+  menu._open = true;
   menu.hidden = false;
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      menu.classList.add("is-visible");
+      if (menu._open) menu.classList.add("is-visible");
     });
   });
   btn.classList.add("is-open");
   btn.setAttribute("aria-expanded", "true");
 }
 
-function closeMegaCatalog() {
-  closeMegaPanel($("#mega-catalog"), $("#nav-catalog-btn"));
+function closeMegaCatalog(opts) {
+  closeMegaPanel($("#mega-catalog"), $("#nav-catalog-btn"), opts);
 }
 
 function toggleMegaCatalog() {
   const menu = $("#mega-catalog");
   const btn = $("#nav-catalog-btn");
   if (!menu || !btn) return;
-  if (menu.classList.contains("is-visible")) {
+  if (menu._open) {
     closeMegaPanel(menu, btn);
   } else {
+    closeMegaModels();
     openMegaPanel(menu, btn);
   }
 }
@@ -3358,15 +3580,15 @@ function renderMegaCatalog() {
 
 let activeMegaModelBrand = null;
 
-function closeMegaModels() {
-  closeMegaPanel($("#mega-models"), $("#nav-models-btn"));
+function closeMegaModels(opts) {
+  closeMegaPanel($("#mega-models"), $("#nav-models-btn"), opts);
 }
 
 function toggleMegaModels() {
   const menu = $("#mega-models");
   const btn = $("#nav-models-btn");
   if (!menu || !btn) return;
-  if (menu.classList.contains("is-visible")) {
+  if (menu._open) {
     closeMegaPanel(menu, btn);
   } else {
     closeMegaCatalog();
@@ -3380,7 +3602,9 @@ function renderMegaModels() {
   const listEl = $("#mega-models-list");
   if (!brandsEl || !listEl) return;
 
-  const slugs = Object.keys(brandIndex || {}).filter((slug) => brandIndex[slug]?.models?.length);
+  const slugs = Object.keys(brandIndex || {}).filter((slug) =>
+    brandIndex[slug]?.models?.some((m) => getModelCount(m) > 0)
+  );
   if (!slugs.length) {
     brandsEl.innerHTML = "";
     listEl.innerHTML = '<div class="mega-model-item">Немає доступних моделей</div>';
@@ -3401,12 +3625,12 @@ function renderMegaModels() {
 
   const q = ($("#mega-model-search")?.value || "").trim().toLowerCase();
   const models = (brandIndex[activeMegaModelBrand]?.models || []).filter(
-    (m) => !q || m.label.toLowerCase().includes(q)
+    (m) => getModelCount(m) > 0 && (!q || m.label.toLowerCase().includes(q))
   );
   listEl.innerHTML = models.length
     ? models
         .map(
-          (m) => `<button type="button" class="mega-model-item" data-pick-brand="${esc(activeMegaModelBrand)}" data-pick-model="${esc(m.label)}">${esc(m.label)} <span style="opacity:0.5;font-size:11.5px;margin-left:4px">${m.ids.size}</span></button>`
+          (m) => `<button type="button" class="mega-model-item" data-pick-brand="${esc(activeMegaModelBrand)}" data-pick-model="${esc(m.label)}">${esc(m.label)} <span style="opacity:0.5;font-size:11.5px;margin-left:4px">${getModelCount(m)}</span></button>`
         )
         .join("")
     : '<div class="mega-model-item" style="opacity:0.6;pointer-events:none">Нічого не знайдено</div>';
@@ -3429,14 +3653,15 @@ const MAIN_11_CATEGORIES = [
 function setView(view) {
   const hero = $(".hero");
   const homeCats = $("#home-categories");
+  const brandHub = $("#brand-hub");
   const catalog = $("#catalog");
   const benefits = $("#benefits");
   const contacts = $("#contacts");
   const footer = $("#footer");
-  const titleEl = $("#catalog-title");
 
   if (hero) hero.hidden = view !== "home";
   if (homeCats) homeCats.hidden = true;
+  if (brandHub && view !== "catalog") brandHub.hidden = true;
   if (catalog) catalog.hidden = view !== "catalog";
   if (benefits) benefits.hidden = view !== "benefits";
   if (contacts) contacts.hidden = view !== "contacts";
@@ -3449,10 +3674,12 @@ function setView(view) {
 
   if (view === "home") {
     state.category = "all";
+    state.categoryGrouped = false;
     state.subcategory = null;
     state.manufacturer = "all";
     state.brand = null;
     state.model = null;
+    state.brandModelFilter = "";
     state.search = "";
     const sInput = $("#search-input");
     if (sInput) sInput.value = "";
@@ -3462,9 +3689,9 @@ function setView(view) {
     applyFilters(true);
   }
 
-  if (view === "catalog" && titleEl) {
-    const mainCat = state.categoryGrouped ? MAIN_11_CATEGORIES.find((c) => c.id === state.category) : null;
-    titleEl.textContent = mainCat ? mainCat.title : (state.category === "all" ? "Увесь каталог" : catTitle(state.category));
+  if (view === "catalog") {
+    syncCatalogTitle();
+    requestAnimationFrame(syncAllTrackArrows);
   }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3525,6 +3752,11 @@ function bindMegaCatalogEvents() {
     mobMenuBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = mobDrawer.hidden;
+      if (willOpen) {
+        closeMegaCatalog();
+        closeMegaModels();
+        closeMobileSearch();
+      }
       mobDrawer.hidden = !willOpen;
       mobMenuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
@@ -3540,8 +3772,7 @@ function bindMegaCatalogEvents() {
       } else if (act === "models") {
         toggleMegaModels();
       } else if (act === "benefits" || act === "contacts") {
-        closeMegaCatalog();
-        closeMegaModels();
+        closeHeaderMenus();
         setView(act);
       }
     });
@@ -3564,12 +3795,14 @@ function bindMegaCatalogEvents() {
     hsToggle.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = !hsWrap.classList.contains("is-expanded");
+      if (willOpen) closeHeaderMenus();
       hsWrap.classList.toggle("is-expanded", willOpen);
       if (willOpen) {
         setTimeout(() => hsInput.focus(), 60);
       }
     });
-    hsInput.addEventListener("blur", () => {
+    hsInput.addEventListener("blur", (e) => {
+      if (e.relatedTarget === hsToggle) return;
       if (!hsInput.value.trim()) {
         hsWrap.classList.remove("is-expanded");
       }
@@ -3577,11 +3810,14 @@ function bindMegaCatalogEvents() {
   }
 
   $("#mega-models")?.addEventListener("mouseover", (e) => {
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches) return;
     const bBtn = e.target.closest("[data-model-brand]");
     if (!bBtn) return;
     const slug = bBtn.dataset.modelBrand;
     if (slug && slug !== activeMegaModelBrand) {
       activeMegaModelBrand = slug;
+      const ms = $("#mega-model-search");
+      if (ms) ms.value = "";
       renderMegaModels();
     }
   });
@@ -3590,13 +3826,19 @@ function bindMegaCatalogEvents() {
     e.stopPropagation();
     const bBtn = e.target.closest("[data-model-brand]");
     if (bBtn) {
-      activeMegaModelBrand = bBtn.dataset.modelBrand;
-      renderMegaModels();
+      if (bBtn.dataset.modelBrand !== activeMegaModelBrand) {
+        activeMegaModelBrand = bBtn.dataset.modelBrand;
+        const ms = $("#mega-model-search");
+        if (ms) ms.value = "";
+        renderMegaModels();
+      }
       return;
     }
     const mBtn = e.target.closest("[data-pick-model]");
     if (mBtn) {
-      closeMegaModels();
+      const ms = $("#mega-model-search");
+      if (ms) ms.value = "";
+      closeMegaModels({ immediate: true });
       selectBrandModel(mBtn.dataset.pickBrand, mBtn.dataset.pickModel);
       setView("catalog");
     }
@@ -3606,6 +3848,8 @@ function bindMegaCatalogEvents() {
     pill.addEventListener("click", (e) => {
       e.stopPropagation();
       activeMegaModelBrand = pill.dataset.openModels;
+      const ms = $("#mega-model-search");
+      if (ms) ms.value = "";
       closeMegaCatalog();
       renderMegaModels();
       const menu = $("#mega-models");
@@ -3619,8 +3863,7 @@ function bindMegaCatalogEvents() {
 
   $$(".nav-link-btn[data-nav-view]").forEach((navBtn) => {
     navBtn.addEventListener("click", () => {
-      closeMegaCatalog();
-      closeMegaModels();
+      closeHeaderMenus();
       setView(navBtn.dataset.navView);
     });
   });
@@ -3634,8 +3877,13 @@ function bindMegaCatalogEvents() {
       state.manufacturer = "all";
       state.brand = null;
       state.model = null;
+      state.search = "";
+      const sInput = $("#search-input");
+      if (sInput) sInput.value = "";
+      const msInput = $("#mobile-search-input");
+      if (msInput) msInput.value = "";
       renderActiveModelBar();
-      closeMegaCatalog();
+      closeMegaCatalog({ immediate: true });
       applyFilters(true);
       setView("catalog");
       return;
@@ -3647,11 +3895,15 @@ function bindMegaCatalogEvents() {
       state.category = "all";
       state.categoryGrouped = false;
       state.subcategory = null;
+      state.manufacturer = "all";
+      state.brand = null;
+      state.model = null;
+      renderActiveModelBar();
       const sInput = $("#search-input");
       if (sInput) sInput.value = bName;
       const msInput = $("#mobile-search-input");
       if (msInput) msInput.value = bName;
-      closeMegaCatalog();
+      closeMegaCatalog({ immediate: true });
       applyFilters(true);
       setView("catalog");
     }
@@ -3663,27 +3915,34 @@ function bindMegaCatalogEvents() {
     state.category = card.dataset.homeCat;
     state.categoryGrouped = true;
     state.subcategory = null;
+    state.manufacturer = "all";
     applyFilters(true);
     setView("catalog");
   });
 
   $("#home-open-all-catalog")?.addEventListener("click", () => {
     state.category = "all";
+    state.categoryGrouped = false;
     state.subcategory = null;
+    state.manufacturer = "all";
     applyFilters(true);
     setView("catalog");
   });
 
   $("#home-hits-all-btn")?.addEventListener("click", () => {
     state.category = "all";
+    state.categoryGrouped = false;
     state.subcategory = null;
+    state.manufacturer = "all";
     applyFilters(true);
     setView("catalog");
   });
 
   $("#hero-go-catalog")?.addEventListener("click", () => {
     state.category = "all";
+    state.categoryGrouped = false;
     state.subcategory = null;
+    state.manufacturer = "all";
     applyFilters(true);
     setView("catalog");
   });
@@ -3727,6 +3986,7 @@ function bindMegaCatalogEvents() {
 
   $("#logo-home")?.addEventListener("click", (e) => {
     e.preventDefault();
+    closeHeaderMenus();
     setView("home");
   });
 
@@ -3737,30 +3997,31 @@ function bindMegaCatalogEvents() {
     $("#mega-brands-list")?.scrollBy({ left: 260, behavior: "smooth" });
   });
 
-  const syncHeaderScroll = () => {
-    header.classList.toggle("is-scrolled", window.scrollY > 18);
-  };
-  window.addEventListener("scroll", syncHeaderScroll, { passive: true });
-  syncHeaderScroll();
-
+  const navModelsBtn = $("#nav-models-btn");
   const closeMegaOnOutside = (e) => {
-    if (!menu.hidden && !header.contains(e.target)) {
+    if (
+      !menu.hidden &&
+      !menu.contains(e.target) &&
+      !btn.contains(e.target) &&
+      !mobMenuBtn?.contains(e.target) &&
+      !mobDrawer?.contains(e.target)
+    ) {
       closeMegaCatalog();
     }
     const mm = $("#mega-models");
-    if (mm && !mm.hidden && !header.contains(e.target)) {
+    if (
+      mm &&
+      !mm.hidden &&
+      !mm.contains(e.target) &&
+      !navModelsBtn?.contains(e.target) &&
+      !mobMenuBtn?.contains(e.target) &&
+      !mobDrawer?.contains(e.target)
+    ) {
       closeMegaModels();
     }
   };
   document.addEventListener("click", closeMegaOnOutside);
   document.addEventListener("touchstart", closeMegaOnOutside, { passive: true });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (!menu.hidden) closeMegaCatalog();
-      closeMegaModels();
-    }
-  });
 }
 
 /* ---------- 3-Column Studio Hero ---------- */
@@ -4074,7 +4335,7 @@ async function init() {
   initAuth();
 
   try {
-    const res = await fetch("data/catalog.json?v=20261227", { cache: "no-store" });
+    const res = await fetch("data/catalog.json?v=20261227b", { cache: "no-store" });
     const data = await res.json();
     state.allProducts = data.products || [];
     state.categories = data.categories || [];

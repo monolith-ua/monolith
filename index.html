@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=177">
+  <link rel="stylesheet" href="styles.css?v=178">
 </head>
 <body>
   <!-- Анімований архітектурний фон (плісе + м'яке світло) -->
@@ -66,24 +66,24 @@
               <path d="M20 20l-3.8-3.8" stroke-linecap="round"/>
             </svg>
           </button>
-          <input id="search-input" type="search" placeholder="Пошук аксесуарів та брендів…" autocomplete="off">
+          <input id="search-input" type="search" placeholder="Пошук аксесуарів та брендів…" aria-label="Пошук аксесуарів та брендів" autocomplete="off">
         </div>
 
         <div class="header-actions">
-          <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Меню" title="Меню" aria-expanded="false">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Меню" title="Меню" aria-expanded="false" aria-controls="mobile-menu-drawer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <path d="M4 7h16M4 12h16M4 17h16"/>
             </svg>
           </button>
 
-          <button class="icon-btn" id="mobile-search-btn" aria-label="Пошук" title="Пошук">
+          <button type="button" class="icon-btn" id="mobile-search-btn" aria-label="Пошук" title="Пошук" aria-expanded="false" aria-controls="mobile-search-bar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="11" cy="11" r="7"/>
               <path d="M20 20l-3.8-3.8" stroke-linecap="round"/>
             </svg>
           </button>
 
-          <button class="icon-btn" id="theme-toggle" aria-label="Змінити тему" title="Світла / Темна тема">
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Змінити тему" title="Світла / Темна тема">
             <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <circle cx="12" cy="12" r="4"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
@@ -93,7 +93,7 @@
             </svg>
           </button>
 
-          <button class="icon-btn" id="account-btn" aria-label="Акаунт" title="Увійти / Кабінет">
+          <button type="button" class="icon-btn" id="account-btn" aria-label="Акаунт" title="Увійти / Кабінет">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="8" r="4"/>
               <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
@@ -101,7 +101,7 @@
             <span class="account-dot" id="account-dot" hidden></span>
           </button>
 
-          <button class="cart-btn" id="cart-open" aria-label="Кошик">
+          <button type="button" class="cart-btn" id="cart-open" aria-label="Кошик">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 8h12l-1 12H7L6 8z"/>
               <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
@@ -122,7 +122,7 @@
           <div class="mega-models-brands" id="mega-models-brands"></div>
           <div class="mega-model-search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8" stroke-linecap="round"/></svg>
-            <input type="search" id="mega-model-search" placeholder="Пошук моделі (напр. 16 Pro)…" autocomplete="off">
+            <input type="search" id="mega-model-search" placeholder="Пошук моделі…" aria-label="Пошук моделі" autocomplete="off">
           </div>
         </div>
         <div class="mega-models-list" id="mega-models-list"></div>
@@ -143,8 +143,8 @@
             <circle cx="11" cy="11" r="7"/>
             <path d="M20 20l-3.8-3.8" stroke-linecap="round"/>
           </svg>
-          <input id="mobile-search-input" type="search" placeholder="Пошук аксесуарів та брендів…" autocomplete="off">
-          <button class="mobile-search-close" id="mobile-search-close" aria-label="Закрити">✕</button>
+          <input id="mobile-search-input" type="search" placeholder="Пошук аксесуарів та брендів…" aria-label="Пошук аксесуарів та брендів" autocomplete="off">
+          <button type="button" class="mobile-search-close" id="mobile-search-close" aria-label="Закрити">✕</button>
         </div>
       </div>
     </header>
@@ -183,7 +183,7 @@
             <h1 class="studio-headline" id="studio-title">Мобільні<br><span>аксесуари</span></h1>
           </div>
 
-          <div class="holiday-pill" id="holiday-pill" aria-label="Holiday Edition 2027">
+          <div class="holiday-pill" id="holiday-pill" role="note" aria-label="Holiday Edition 2027">
             <span class="holiday-spark" aria-hidden="true">✦</span>
             <span class="holiday-pill-body">
               <span class="holiday-pill-eyebrow">HOLIDAY EDITION · 2027</span>
@@ -298,12 +298,12 @@
         <div class="empty-ico">○</div>
         <h3>Нічого не знайдено</h3>
         <p>Спробуйте змінити запит або скинути фільтри.</p>
-        <button class="btn btn-ghost" id="reset-filters">Скинути фільтри</button>
+        <button type="button" class="btn btn-ghost" id="reset-filters">Скинути фільтри</button>
       </div>
 
       <!-- Пагінація / Показати ще -->
       <div class="load-more-wrap" id="load-more-wrap" hidden>
-        <button class="btn btn-ghost" id="load-more-btn">Показати ще товари</button>
+        <button type="button" class="btn btn-ghost" id="load-more-btn">Показати ще товари</button>
         <span class="load-more-meta" id="load-more-meta"></span>
       </div>
     </main>
@@ -413,7 +413,7 @@
             <strong>Потрібна допомога з підбором?</strong>
             <p>Напишіть нам — підкажемо сумісність із вашою моделлю за 2 хвилини.</p>
           </div>
-          <a href="https://t.me/monolith_tech" target="_blank" rel="noopener" class="ship-cta-btn">Написати в Telegram →</a>
+          <a href="https://t.me/monolith_tech" target="_blank" rel="noopener noreferrer" class="ship-cta-btn">Написати в Telegram →</a>
         </div>
       </div>
     </section>
@@ -442,7 +442,7 @@
                 <span>068-331-33-39</span>
               </a>
 
-              <a href="https://t.me/monolith_tech" target="_blank" rel="noopener" class="contact-link">
+              <a href="https://t.me/monolith_tech" target="_blank" rel="noopener noreferrer" class="contact-link">
                 <span class="contact-ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 5 2 12.5l7 2.5 2.5 6.5 3.5-4 4.5 3.5L21 5z"/>
@@ -474,10 +474,10 @@
           </div>
 
           <form class="contact-form" id="contact-form">
-            <input class="field-input" type="text" name="name" required minlength="2" maxlength="60" placeholder="Ваше ім'я *">
-            <input class="field-input ua-phone" type="tel" name="phone" required maxlength="28" placeholder="+380 (__) ___-__-__ *">
-            <input class="field-input" type="email" name="email" maxlength="80" placeholder="Email">
-            <textarea class="field-input contact-textarea" name="message" rows="4" maxlength="1000" placeholder="Повідомлення"></textarea>
+            <input class="field-input" type="text" name="name" required minlength="2" maxlength="60" placeholder="Ваше ім'я *" aria-label="Ваше ім'я" autocomplete="name">
+            <input class="field-input ua-phone" type="tel" name="phone" required maxlength="28" placeholder="+380 (__) ___-__-__ *" aria-label="Телефон" autocomplete="tel">
+            <input class="field-input" type="email" name="email" maxlength="80" placeholder="Email" aria-label="Email" autocomplete="email">
+            <textarea class="field-input contact-textarea" name="message" rows="4" maxlength="1000" placeholder="Повідомлення" aria-label="Повідомлення"></textarea>
             <button type="submit" class="btn btn-primary btn-full">Надіслати</button>
           </form>
         </div>
@@ -492,7 +492,7 @@
           <p>Мобільні аксесуари · Україна</p>
         </div>
         <div class="footer-meta">
-          <a href="https://t.me/monolith_tech" target="_blank" rel="noopener">Telegram @monolith_tech</a>
+          <a href="https://t.me/monolith_tech" target="_blank" rel="noopener noreferrer">Telegram @monolith_tech</a>
           <span>·</span>
           <a href="tel:+380683313339">068-331-33-39</a>
           <span>·</span>
@@ -508,7 +508,7 @@
 
   <!-- Модальне вікно товару -->
   <div class="backdrop" id="product-backdrop" hidden>
-    <div class="modal product-modal" id="product-modal" role="dialog" aria-modal="true"></div>
+    <div class="modal product-modal" id="product-modal" role="dialog" aria-modal="true" aria-label="Картка товару"></div>
   </div>
 
   <!-- Бокова панель кошика -->
@@ -516,7 +516,7 @@
     <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Кошик">
       <div class="drawer-head">
         <h2>Кошик <span class="drawer-count" id="drawer-count">0</span></h2>
-        <button class="icon-btn" id="cart-close" aria-label="Закрити">✕</button>
+        <button type="button" class="icon-btn" id="cart-close" aria-label="Закрити">✕</button>
       </div>
       <div class="drawer-body" id="cart-items"></div>
       <div class="drawer-foot" id="cart-foot">
@@ -524,7 +524,7 @@
           <span>Разом</span>
           <strong id="cart-total">0 ₴</strong>
         </div>
-        <button class="btn btn-primary btn-full" id="checkout-open">Оформити замовлення</button>
+        <button type="button" class="btn btn-primary btn-full" id="checkout-open">Оформити замовлення</button>
         <button class="btn btn-ghost btn-full" id="cart-clear" type="button" style="margin-top:8px">Очистити все</button>
       </div>
     </aside>
@@ -532,18 +532,18 @@
 
   <!-- Модальне вікно оформлення замовлення (Україна) -->
   <div class="backdrop" id="checkout-backdrop" hidden>
-    <div class="modal checkout-modal" id="checkout-modal" role="dialog" aria-modal="true"></div>
+    <div class="modal checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-label="Оформлення замовлення"></div>
   </div>
 
   <!-- Модальне вікно акаунту / входу -->
   <div class="backdrop" id="account-backdrop" hidden>
-    <div class="modal account-modal" id="account-modal" role="dialog" aria-modal="true"></div>
+    <div class="modal account-modal" id="account-modal" role="dialog" aria-modal="true" aria-label="Акаунт"></div>
   </div>
 
   <!-- Тост -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=177"></script>
+  <script src="app.js?v=178"></script>
 </body>
 </html>
