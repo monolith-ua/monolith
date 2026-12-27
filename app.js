@@ -3751,14 +3751,16 @@ function bindMegaCatalogEvents() {
   if (mobMenuBtn && mobDrawer) {
     mobMenuBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const willOpen = mobDrawer.hidden;
+      const mm = $("#mega-models");
+      const megaOpen = Boolean((menu && (!menu.hidden || menu._open)) || (mm && (!mm.hidden || mm._open)));
+      const willOpen = mobDrawer.hidden || megaOpen;
       if (willOpen) {
-        closeMegaCatalog();
-        closeMegaModels();
+        closeMegaCatalog({ immediate: true });
+        closeMegaModels({ immediate: true });
         closeMobileSearch();
       }
       mobDrawer.hidden = !willOpen;
-      mobMenuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      mobMenuBtn.setAttribute("aria-expanded", String(!mobDrawer.hidden));
     });
     mobDrawer.addEventListener("click", (e) => {
       const item = e.target.closest("[data-mob-action]");
