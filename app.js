@@ -2951,6 +2951,8 @@ function clearBrandFilter(scrollToCatalog = false) {
   state.model = null;
   state.brandModelFilter = "";
   state.category = "all";
+  state.subcategory = null;
+  state.manufacturer = "all";
   const hub = $("#brand-hub");
   if (hub) hub.hidden = true;
   renderActiveModelBar();
@@ -3078,9 +3080,7 @@ function renderActiveModelBar() {
       const menu = $("#mega-models");
       const btn = $("#nav-models-btn");
       if (menu && btn) {
-        menu.hidden = false;
-        btn.classList.add("is-open");
-        btn.setAttribute("aria-expanded", "true");
+        openMegaPanel(menu, btn);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -3608,9 +3608,7 @@ function bindMegaCatalogEvents() {
       const menu = $("#mega-models");
       const btn = $("#nav-models-btn");
       if (menu && btn) {
-        menu.hidden = false;
-        btn.classList.add("is-open");
-        btn.setAttribute("aria-expanded", "true");
+        openMegaPanel(menu, btn);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
