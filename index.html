@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=165">
+  <link rel="stylesheet" href="styles.css?v=166">
 </head>
 <body>
   <!-- Анімований архітектурний фон (плісе + м'яке світло) -->
@@ -149,21 +149,59 @@
       </div>
     </header>
 
-    <!-- Hero: повноширинна студійна вітрина у стилі NOVATEK -->
+    <!-- Hero: жива студійна вітрина MONOLITH -->
     <section class="hero studio-hero-section" id="top">
       <div class="studio-hero" id="studio-hero">
         <canvas class="studio-snow" id="studio-snow" aria-hidden="true"></canvas>
+        <div class="hero-cursor-glow" id="hero-cursor-glow" aria-hidden="true"></div>
+
         <div class="studio-top">
           <div class="studio-top-left">
             <h1 class="studio-headline" id="studio-title">Мобільні<br><span>аксесуари</span></h1>
+            <div class="hero-rotator" aria-live="polite">
+              <span class="hero-rotator-dot" aria-hidden="true"></span>
+              <span class="hero-rotator-text" id="hero-rotator-text">Чохли преміум-класу</span>
+            </div>
+          </div>
+
+          <div class="hero-live-badge" id="hero-live-badge">
+            <span class="live-pulse" aria-hidden="true"></span>
+            <span id="hero-live-count">23 555+ товарів у наявності</span>
           </div>
         </div>
 
         <div class="studio-centerpiece">
           <div class="studio-watermark" aria-hidden="true">MONOLITH</div>
+          <div class="hero-floating-stage" id="hero-floating-stage" aria-label="Вибрані хіти"></div>
+        </div>
+
+        <div class="hero-cta-zone">
+          <div class="hero-cta-buttons">
+            <button type="button" class="btn btn-primary hero-main-cta" id="hero-go-catalog">
+              <span>Перейти в каталог</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn btn-ghost hero-sec-cta" id="hero-pick-model">
+              <span>Обрати модель</span>
+            </button>
+          </div>
+          <div class="hero-quick-models" id="hero-quick-models" aria-label="Популярні моделі">
+            <button type="button" class="hero-qmodel" data-qbrand="apple" data-qmodel="iPhone 17 Pro Max">iPhone 17 Pro Max</button>
+            <button type="button" class="hero-qmodel" data-qbrand="apple" data-qmodel="iPhone 16 Pro">iPhone 16 Pro</button>
+            <button type="button" class="hero-qmodel" data-qbrand="samsung" data-qmodel="Galaxy S25 Ultra">Galaxy S25 Ultra</button>
+            <button type="button" class="hero-qmodel" data-qbrand="samsung" data-qmodel="Galaxy S24 Ultra">Galaxy S24 Ultra</button>
+            <button type="button" class="hero-qmodel" data-qbrand="apple" data-qmodel="AirPods Pro">AirPods Pro</button>
+          </div>
         </div>
 
         <div class="studio-bottom studio-bottom-centered">
+          <div class="hero-marquee" aria-label="Популярні бренди">
+            <div class="hero-marquee-track">
+              <span>APPLE</span><span>SAMSUNG</span><span>BENKS</span><span>BASEUS</span><span>ACEFAST</span><span>MCDODO</span><span>HOCO</span><span>WIWU</span><span>BOROFONE</span><span>XIAOMI</span><span>GOOGLE PIXEL</span><span>MOTOROLA</span>
+              <span aria-hidden="true">APPLE</span><span aria-hidden="true">SAMSUNG</span><span aria-hidden="true">BENKS</span><span aria-hidden="true">BASEUS</span><span aria-hidden="true">ACEFAST</span><span aria-hidden="true">MCDODO</span><span aria-hidden="true">HOCO</span><span aria-hidden="true">WIWU</span><span aria-hidden="true">BOROFONE</span><span aria-hidden="true">XIAOMI</span><span aria-hidden="true">GOOGLE PIXEL</span><span aria-hidden="true">MOTOROLA</span>
+            </div>
+          </div>
+
           <div class="studio-features-bar">
             <div class="studio-feat">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg>
@@ -186,16 +224,28 @@
       </div>
     </section>
 
-    <!-- Преміальна сітка 11 категорій на головній (прихована на чистому головному екрані) -->
-    <section class="home-categories" id="home-categories" aria-label="Категорії товарів" hidden>
+    <!-- Преміальна сітка 11 категорій на головній -->
+    <section class="home-categories" id="home-categories" aria-label="Категорії товарів">
       <div class="home-cat-head">
         <div>
           <span class="contacts-eyebrow">АСОРТИМЕНТ MONOLITH</span>
-          <h2 class="section-heading">Категорії товарів</h2>
+          <h2 class="section-heading">Популярні категорії</h2>
         </div>
         <button type="button" class="btn btn-ghost" id="home-open-all-catalog">Увесь каталог →</button>
       </div>
       <div class="home-cat-grid" id="home-cat-grid"></div>
+    </section>
+
+    <!-- Хіти та новинки на головній -->
+    <section class="home-hits" id="home-hits" aria-label="Хіти та новинки">
+      <div class="home-cat-head">
+        <div>
+          <span class="contacts-eyebrow">ВИБІР ПОКУПЦІВ</span>
+          <h2 class="section-heading">Хіти та новинки</h2>
+        </div>
+        <button type="button" class="btn btn-ghost" id="home-hits-all-btn">Дивитись усе →</button>
+      </div>
+      <div class="home-hits-grid" id="home-hits-grid"></div>
     </section>
 
     <!-- Сторінка бренду з розбивкою по моделях -->
@@ -508,6 +558,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=165"></script>
+  <script src="app.js?v=166"></script>
 </body>
 </html>

@@ -3474,6 +3474,7 @@ const MAIN_11_CATEGORIES = [
 function setView(view) {
   const hero = $(".hero");
   const homeCats = $("#home-categories");
+  const homeHits = $("#home-hits");
   const catalog = $("#catalog");
   const benefits = $("#benefits");
   const contacts = $("#contacts");
@@ -3481,11 +3482,12 @@ function setView(view) {
   const titleEl = $("#catalog-title");
 
   if (hero) hero.hidden = view !== "home";
-  if (homeCats) homeCats.hidden = true;
+  if (homeCats) homeCats.hidden = view !== "home";
+  if (homeHits) homeHits.hidden = view !== "home";
   if (catalog) catalog.hidden = view !== "catalog";
   if (benefits) benefits.hidden = view !== "benefits";
   if (contacts) contacts.hidden = view !== "contacts";
-  if (footer) footer.hidden = view === "home";
+  if (footer) footer.hidden = false;
   document.body.classList.toggle("is-home-locked", view === "home");
 
   $$(".nav-link-btn[data-nav-view]").forEach((b) => {
@@ -3718,6 +3720,52 @@ function bindMegaCatalogEvents() {
     setView("catalog");
   });
 
+  $("#home-hits-all-btn")?.addEventListener("click", () => {
+    state.category = "all";
+    state.subcategory = null;
+    applyFilters(true);
+    setView("catalog");
+  });
+
+  $("#hero-go-catalog")?.addEventListener("click", () => {
+    state.category = "all";
+    state.subcategory = null;
+    applyFilters(true);
+    setView("catalog");
+  });
+
+  $("#hero-pick-model")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMegaModels();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  $("#hero-quick-models")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-qbrand][data-qmodel]");
+    if (!btn) return;
+    const bSlug = btn.dataset.qbrand;
+    const mName = btn.dataset.qmodel;
+    selectBrandModel(bSlug, mName);
+    setView("catalog");
+  });
+
+  $("#hero-floating-stage")?.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-hero-pid]");
+    if (!card) return;
+    openProductModal(card.dataset.heroPid);
+  });
+
+  $("#home-hits-grid")?.addEventListener("click", (e) => {
+    const addBtn = e.target.closest("[data-add]");
+    if (addBtn) {
+      e.stopPropagation();
+      addToCart(addBtn.dataset.add, 1);
+      return;
+    }
+    const card = e.target.closest(".product-card[data-id]");
+    if (card) openProductModal(card.dataset.id);
+  });
+
   $("#catalog-back-home")?.addEventListener("click", () => {
     setView("home");
   });
@@ -3800,8 +3848,164 @@ function updateStudioSlide(idx) {
   }
 }
 
+function pickFeaturedHomeProducts() {
+  const pool = state.allProducts.filter(
+    (p) => isInStock(p) && p.price >= 200 && Array.isArray(p.images) && p.images[0]
+  );
+  const used = new Set();
+  const pickOne = (pred) => {
+    const found = pool.find((p) => !used.has(p.id) && pred(p));
+    if (found) used.add(found.id);
+    return found || null;
+  };
+
+  // 3 преміальні картки для парящої вітрини в Hero
+  const heroItems = [
+    pickOne((p) => p.category_slug === "cases" && /benks|kevlar|armor/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name)),
+    pickOne((p) => p.category_slug === "charging" && /gan|magsafe|3\s*in\s*1|acefast|baseus|mcdodo/i.test(p.name) && p.price >= 600),
+    pickOne((p) => p.category_slug === "audio" && /acefast|baseus|hoco|marshall|airpods|tws/i.test(p.name) && p.price >= 500),
+  ].filter(Boolean);
+
+  // 8 різноманітних хітів для секції «Хіти та новинки»
+  const hitSpecs = [
+    (p) => p.category_slug === "cases" && /magsafe/i.test(p.name) && /iphone 17 pro/i.test(p.name) && p.price >= 450,
+    (p) => p.category_slug === "cases" && /s25 ultra|s24 ultra/i.test(p.name) && /magsafe/i.test(p.name),
+    (p) => p.category_slug === "glass" && /benks|blueo|nillkin|mocolo/i.test(p.name) && /iphone 17|iphone 16/i.test(p.name),
+    (p) => p.category_slug === "power" && /baseus|acefast|hoco|wiwu/i.test(p.name) && p.price >= 700,
+    (p) => p.category_slug === "charging" && /gan|pd/i.test(p.name) && /acefast|baseus|mcdodo/i.test(p.name),
+    (p) => p.category_slug === "audio" && /baseus|acefast|hoco/i.test(p.name) && p.price >= 450,
+    (p) => p.category_slug === "smartwatch" && /apple watch/i.test(p.name) && p.price >= 300,
+    (p) => p.category_slug === "car" && /baseus|acefast|mcdodo/i.test(p.name) && p.price >= 350,
+  ];
+  const hitItems = [];
+  for (const spec of hitSpecs) {
+    const item = pickOne(spec) || pickOne((p) => p.price >= 350 && p.images.length >= 2);
+    if (item) hitItems.push(item);
+  }
+  return { heroItems, hitItems };
+}
+
+function renderHomeShowcase() {
+  // Живий лічильник товарів у наявності
+  const liveCountEl = $("#hero-live-count");
+  if (liveCountEl) {
+    const inStockCnt = state.allProducts.filter((p) => isInStock(p)).length;
+    liveCountEl.textContent = `${nf.format(inStockCnt)} товарів у наявності`;
+  }
+
+  const { heroItems, hitItems } = pickFeaturedHomeProducts();
+
+  // 1) Парящі картки в Hero
+  const stage = $("#hero-floating-stage");
+  if (stage && heroItems.length) {
+    const tags = ["ХІТ · КЕВЛАР", "ШВИДКА ЗАРЯДКА", "АУДІО"];
+    stage.innerHTML = heroItems
+      .map((p, idx) => {
+        const cleanTitle = p.name.length > 44 ? p.name.slice(0, 42).trim() + "…" : p.name;
+        return `
+        <button type="button" class="hero-float-card hero-float-${idx + 1}" data-hero-pid="${esc(p.id)}" data-depth="${idx === 1 ? "18" : "12"}">
+          <span class="hero-float-tag">${tags[idx] || "ХІТ"}</span>
+          <span class="hero-float-img">
+            ${imgTag(p.images[0], `alt="${esc(p.name)}" decoding="async" fetchpriority="high"`)}
+          </span>
+          <span class="hero-float-meta">
+            <span class="hero-float-name">${esc(cleanTitle)}</span>
+            <span class="hero-float-price">${formatPrice(p.price)}</span>
+          </span>
+        </button>`;
+      })
+      .join("");
+  }
+
+  // 2) Секція «Хіти та новинки» нижче на головній
+  const hitsGrid = $("#home-hits-grid");
+  if (hitsGrid && hitItems.length) {
+    hitsGrid.innerHTML = hitItems
+      .map((p) => {
+        const av = availMeta(p.availability);
+        const img = p.images?.[0] || "";
+        return `
+        <article class="product-card" data-id="${esc(p.id)}">
+          <div class="card-media">
+            ${img ? imgTag(img, `alt="${esc(p.name)}" loading="lazy"`) : '<span class="card-fallback">◻</span>'}
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-brand">${esc(p.brand || catTitle(p.category_slug, p.category))}</span>
+              <span class="card-avail"><i style="background:${av.color}"></i>${av.label}</span>
+            </div>
+            <h3 class="card-title">${esc(p.name)}</h3>
+            <div class="card-foot">
+              <span class="card-price">${formatPrice(p.price)}</span>
+              <button type="button" class="card-add" data-add="${esc(p.id)}" aria-label="Додати в кошик">+</button>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+}
+
 function initStudioHero() {
-  // Subtle snowfall effect on home screen (pauses when off-home or tab hidden for performance)
+  // 1) Ротатор підзаголовка
+  const rotEl = $("#hero-rotator-text");
+  if (rotEl) {
+    const phrases = [
+      "Чохли преміум-класу з MagSafe",
+      "Захисне скло 9H · ідеальна поклейка",
+      "Швидкі GaN-зарядки та павербанки",
+      "Оригінальні аксесуари з доставкою за 1–2 дні",
+    ];
+    let pIdx = 0;
+    setInterval(() => {
+      if (document.hidden || !document.body.classList.contains("is-home-locked")) return;
+      rotEl.classList.add("is-swapping");
+      setTimeout(() => {
+        pIdx = (pIdx + 1) % phrases.length;
+        rotEl.textContent = phrases[pIdx];
+        rotEl.classList.remove("is-swapping");
+      }, 240);
+    }, 3600);
+  }
+
+  // 2) М'який параллакс карток + світлова пляма за курсором (лише десктоп, без лагів)
+  const heroEl = $("#studio-hero");
+  const glowEl = $("#hero-cursor-glow");
+  const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  if (heroEl && !prefersReduced && window.matchMedia?.("(pointer: fine)")?.matches) {
+    let rafId = 0;
+    let targetX = 0.5, targetY = 0.5;
+    heroEl.addEventListener("mousemove", (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      targetX = (e.clientX - rect.left) / rect.width;
+      targetY = (e.clientY - rect.top) / rect.height;
+      if (!rafId) {
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (glowEl) {
+            glowEl.style.opacity = "1";
+            glowEl.style.transform = `translate(${targetX * 100 - 50}%, ${targetY * 100 - 50}%)`;
+          }
+          const dx = (targetX - 0.5) * 2;
+          const dy = (targetY - 0.5) * 2;
+          $$(".hero-float-card", heroEl).forEach((card) => {
+            const d = Number(card.dataset.depth || 12);
+            card.style.setProperty("--px", `${(dx * d).toFixed(1)}px`);
+            card.style.setProperty("--py", `${(dy * d).toFixed(1)}px`);
+          });
+        });
+      }
+    });
+    heroEl.addEventListener("mouseleave", () => {
+      if (glowEl) glowEl.style.opacity = "0";
+      $$(".hero-float-card", heroEl).forEach((card) => {
+        card.style.setProperty("--px", "0px");
+        card.style.setProperty("--py", "0px");
+      });
+    });
+  }
+
+  // 3) Делікатний сніг на головній (пауза поза головною та у фоновій вкладці)
   const canvas = $("#studio-snow");
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -3812,7 +4016,7 @@ function initStudioHero() {
     };
     resize();
     window.addEventListener("resize", resize, { passive: true });
-    const flakes = Array.from({ length: 40 }, () => ({
+    const flakes = Array.from({ length: 42 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: 1 + Math.random() * 2.1,
@@ -3859,6 +4063,7 @@ async function init() {
     buildBrandIndex();
     renderBrandDropdown();
     initStudioHero();
+    renderHomeShowcase();
     renderHomeCategories();
 
     // Прямі посилання для SEO і Google Merchant Center (?cat=... та ?p=...)
