@@ -3986,7 +3986,44 @@ function initStudioHero() {
     });
   }
 
-  // 2) Делікатний сніг на головній (пауза поза головною та у фоновій вкладці)
+  // 2) Новорічний відлік до 2027 року + клік відкриває каталог
+  const cdEl = $("#holiday-countdown");
+  const holidayPill = $("#holiday-pill");
+  if (holidayPill) {
+    holidayPill.addEventListener("click", () => {
+      state.category = "all";
+      state.subcategory = null;
+      applyFilters(true);
+      setView("catalog");
+    });
+  }
+  if (cdEl) {
+    const targetYear = new Date().getMonth() === 0 && new Date().getDate() <= 7
+      ? new Date().getFullYear()
+      : new Date().getFullYear() + 1;
+    const targetMs = new Date(targetYear, 0, 1, 0, 0, 0).getTime();
+    const updateCountdown = () => {
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        cdEl.textContent = `З Новим ${targetYear} роком! ✦`;
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = (n) => String(n).padStart(2, "0");
+      cdEl.textContent = `До Нового року: ${d}д ${pad(h)}:${pad(m)}:${pad(s)}`;
+    };
+    updateCountdown();
+    setInterval(() => {
+      if (!document.hidden && document.body.classList.contains("is-home-locked")) {
+        updateCountdown();
+      }
+    }, 1000);
+  }
+
+  // 3) Багатошаровий зимовий сніг + кришталеві сніжинки (пауза поза головною та у фоновій вкладці)
   const canvas = $("#studio-snow");
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -3997,28 +4034,56 @@ function initStudioHero() {
     };
     resize();
     window.addEventListener("resize", resize, { passive: true });
-    const flakes = Array.from({ length: 40 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1 + Math.random() * 2.1,
-      vy: 0.3 + Math.random() * 0.65,
-      vx: (Math.random() - 0.5) * 0.3,
-      a: 0.22 + Math.random() * 0.45,
-    }));
+    const flakes = Array.from({ length: 76 }, (_, idx) => {
+      const kind = idx % 9 === 0 ? "star" : idx % 5 === 0 ? "bokeh" : "dot";
+      return {
+        kind,
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: kind === "bokeh" ? 3.2 + Math.random() * 2.8 : kind === "star" ? 3 + Math.random() * 2.5 : 1 + Math.random() * 2,
+        vy: kind === "bokeh" ? 0.25 + Math.random() * 0.4 : 0.4 + Math.random() * 0.85,
+        phase: Math.random() * Math.PI * 2,
+        sway: 0.25 + Math.random() * 0.55,
+        a: kind === "bokeh" ? 0.14 + Math.random() * 0.2 : 0.28 + Math.random() * 0.52,
+      };
+    });
+    let frameT = 0;
     const tick = () => {
       if (!document.hidden && document.body.classList.contains("is-home-locked")) {
+        frameT += 0.012;
         ctx.clearRect(0, 0, w, h);
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
         for (const f of flakes) {
           f.y += f.vy;
-          f.x += f.vx;
-          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-          if (f.x > w + 4) f.x = -4;
-          if (f.x < -4) f.x = w + 4;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = isDark ? `rgba(255,255,255,${f.a})` : `rgba(110,115,130,${f.a * 0.55})`;
-          ctx.fill();
+          f.x += Math.sin(frameT + f.phase) * f.sway;
+          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+
+          const alpha = isDark ? f.a : f.a * 0.65;
+          if (f.kind === "star") {
+            const tw = alpha * (0.65 + 0.35 * Math.sin(frameT * 3 + f.phase));
+            ctx.strokeStyle = isDark ? `rgba(245, 224, 175, ${tw})` : `rgba(175, 138, 66, ${tw * 0.9})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(f.x - f.r, f.y);
+            ctx.lineTo(f.x + f.r, f.y);
+            ctx.moveTo(f.x, f.y - f.r);
+            ctx.lineTo(f.x, f.y + f.r);
+            const d = f.r * 0.62;
+            ctx.moveTo(f.x - d, f.y - d);
+            ctx.lineTo(f.x + d, f.y + d);
+            ctx.moveTo(f.x + d, f.y - d);
+            ctx.lineTo(f.x - d, f.y + d);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = isDark
+              ? `rgba(255, 255, 255, ${alpha})`
+              : `rgba(120, 128, 148, ${alpha})`;
+            ctx.fill();
+          }
         }
       }
       requestAnimationFrame(tick);
