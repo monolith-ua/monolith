@@ -42,6 +42,7 @@ const state = {
   filtered: [],
   visibleCount: PAGE_SIZE,
   category: "all",
+  categoryGrouped: false,
   subcategory: null,
   manufacturer: "all",
   brand: null,
@@ -437,7 +438,7 @@ function applyFilters(resetPage = true) {
 
   const activeBrandIds = getActiveBrandProductIds();
   const activeSubcat = getActiveSubcategoryObj();
-  const mainCatObj = MAIN_11_CATEGORIES.find((c) => c.id === state.category);
+  const mainCatObj = state.categoryGrouped ? MAIN_11_CATEGORIES.find((c) => c.id === state.category) : null;
   let list = state.allProducts.filter((p) => {
     if (state.onlyAvailable && !isInStock(p)) return false;
     if (activeBrandIds && !activeBrandIds.has(p.id)) return false;
@@ -2522,6 +2523,7 @@ function bindEvents() {
     const btn = e.target.closest("[data-cat]");
     if (!btn) return;
     state.category = btn.dataset.cat;
+    state.categoryGrouped = false;
     state.subcategory = null;
     state.manufacturer = "all";
     applyFilters(true);
@@ -2951,6 +2953,7 @@ function clearBrandFilter(scrollToCatalog = false) {
   state.model = null;
   state.brandModelFilter = "";
   state.category = "all";
+  state.categoryGrouped = false;
   state.subcategory = null;
   state.manufacturer = "all";
   const hub = $("#brand-hub");
@@ -3460,7 +3463,7 @@ function setView(view) {
   }
 
   if (view === "catalog" && titleEl) {
-    const mainCat = MAIN_11_CATEGORIES.find((c) => c.id === state.category);
+    const mainCat = state.categoryGrouped ? MAIN_11_CATEGORIES.find((c) => c.id === state.category) : null;
     titleEl.textContent = mainCat ? mainCat.title : (state.category === "all" ? "Увесь каталог" : catTitle(state.category));
   }
 
@@ -3626,6 +3629,7 @@ function bindMegaCatalogEvents() {
     const catBtn = e.target.closest("[data-mega-cat]");
     if (catBtn) {
       state.category = catBtn.dataset.megaCat;
+      state.categoryGrouped = true;
       state.subcategory = null;
       state.manufacturer = "all";
       state.brand = null;
@@ -3641,6 +3645,7 @@ function bindMegaCatalogEvents() {
       const bName = brandBtn.dataset.megaBrand;
       state.search = bName;
       state.category = "all";
+      state.categoryGrouped = false;
       state.subcategory = null;
       const sInput = $("#search-input");
       if (sInput) sInput.value = bName;
@@ -3656,6 +3661,7 @@ function bindMegaCatalogEvents() {
     const card = e.target.closest("[data-home-cat]");
     if (!card) return;
     state.category = card.dataset.homeCat;
+    state.categoryGrouped = true;
     state.subcategory = null;
     applyFilters(true);
     setView("catalog");
