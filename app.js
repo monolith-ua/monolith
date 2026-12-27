@@ -3952,9 +3952,10 @@ function renderHomeShowcase() {
 }
 
 function initStudioHero() {
-  // 1) М'який параллакс студійної композиції від руху миші (лише на десктопі)
+  // 1) М'який параллакс студійної композиції + зустрічна глибина для MONOLITH (лише на десктопі)
   const heroEl = $("#studio-hero");
   const artEl = $("#studio-hero-art");
+  const wmEl = $(".studio-minimal-stage .studio-watermark");
   const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   if (heroEl && artEl && !prefersReduced && window.matchMedia?.("(pointer: fine)")?.matches) {
     let rafId = 0;
@@ -3968,12 +3969,20 @@ function initStudioHero() {
           rafId = 0;
           artEl.style.setProperty("--mx", `${(tx * 14).toFixed(1)}px`);
           artEl.style.setProperty("--my", `${(ty * 10).toFixed(1)}px`);
+          if (wmEl) {
+            wmEl.style.setProperty("--wx", `${(-tx * 8).toFixed(1)}px`);
+            wmEl.style.setProperty("--wy", `${(-ty * 5).toFixed(1)}px`);
+          }
         });
       }
     });
     heroEl.addEventListener("mouseleave", () => {
       artEl.style.setProperty("--mx", "0px");
       artEl.style.setProperty("--my", "0px");
+      if (wmEl) {
+        wmEl.style.setProperty("--wx", "0px");
+        wmEl.style.setProperty("--wy", "0px");
+      }
     });
   }
 

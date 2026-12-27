@@ -2982,11 +2982,54 @@ button:active:not(:disabled),
 }
 
 .studio-minimal-stage .studio-watermark {
+  --wx: 0px;
+  --wy: 0px;
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% + var(--wx)), calc(-50% + var(--wy)));
+  font-size: clamp(78px, 15.2vw, 236px) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.11em !important;
+  line-height: 0.95 !important;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.34) 38%,
+    rgba(210, 216, 228, 0.12) 55%,
+    rgba(255, 255, 255, 0.04) 100%
+  ) !important;
+  background-size: 220% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.11);
+  animation: watermarkSheen 9s ease-in-out infinite !important;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, background-position;
   z-index: 1;
+}
+
+[data-theme="light"] .studio-minimal-stage .studio-watermark {
+  background: linear-gradient(
+    115deg,
+    rgba(17, 17, 20, 0.18) 0%,
+    rgba(24, 26, 32, 0.36) 36%,
+    rgba(52, 56, 68, 0.14) 56%,
+    rgba(17, 17, 20, 0.05) 100%
+  ) !important;
+  background-size: 220% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  -webkit-text-stroke: 1px rgba(17, 17, 20, 0.09);
+}
+
+@keyframes watermarkSheen {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
 }
 
 .studio-hero-art {
