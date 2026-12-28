@@ -501,6 +501,17 @@ function applyFilters(resetPage = true) {
     list = [...list].sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
   } else if (state.sort === "name") {
     list = [...list].sort((a, b) => a.name.localeCompare(b.name, "uk"));
+  } else {
+    list = [...list].sort((a, b) => (b._pop ?? 0) - (a._pop ?? 0) || (a._idx ?? 0) - (b._idx ?? 0));
+    const isBroadBrowse =
+      !state.brand &&
+      !state.model &&
+      !state.search.trim() &&
+      (!state.manufacturer || state.manufacturer === "all") &&
+      !activeSubcat;
+    if (isBroadBrowse) {
+      list = interleaveFeatured(list, state.category === "all");
+    }
   }
 
   state.filtered = list;
@@ -2997,6 +3008,350 @@ function modelSortScore(label) {
   return primary + gen * 10 + tier;
 }
 
+/* ---------- Popularity & 2026 Recency Ranking ---------- */
+const POP_RE_BRAND_A = /\b(benks|spigen|uag|nillkin|blueo|mocolo|baseus|acefast|wiwu|dux\s*ducis|xundd|anker|ugreen|pitaka)\b/i;
+const POP_RE_BRAND_B = /\b(epik|getman|hoco|borofone|sklo|remax|mietubl|ldnio|xo|hopestar|celebrat|fantech|fibra|armorex|amulet|kajsa|ummi|lakshmi|yoki|ridea|amaya)\b/i;
+const POP_RE_SLEEK = /magsafe|kevlar|aramid|карбон|carbon|liquid\s*silicone|clear\s*case|matte|матов|ultra[\s-]?slim|armor|privacy|антишпигун|sapphire|ceramic|керам/i;
+const POP_RE_NOVELTY = /design\s*\d+|pattern\s*\d+|№\s*\d+|арт\.\s*\d+|принт\w*|картинк\w*|рисун\w*|страз\w*|блискітк|мульт\w*|котик|зайчик|ведмедик|метелик|квіт\w*|owl|stars|fluffie|bubblegum|ladies|girls|kawaii|\bbling\b|\bdiamond\b|rhinestone|glitter/i;
+const POP_RE_TECH = /\bgan\b|\bpd\s*\d+|\bqi2?\b|magsafe|\b(?:240|140|100|65|45|35|30)w\b|\b(?:30000|20000|10000)\s*mah\b|\banc\b|\btws\b|bluetooth\s*5\.[34]|usb[\s-]?c|type[\s-]?c|3\s*(?:in|в)\s*1|fast\s*charg|швидк\w*\s*заряд/i;
+const POP_RE_POWERBANK = /power\s*bank|повербанк|павербанк|\bумб\b|\b\d{4,5}\s*mah\b|\b\d{4,5}\s*м?а[чг]/i;
+const POP_RE_BATTERY = /(?:акумулятор|аккумулятор|батаре|battery)\s+(?:для|for|до)\b|\beb-[bg]\d|\bакб\b|\bli-ion\b|\bbli-/i;
+const POP_DEVICE_CATS = new Set(["cases", "glass", "camera_protection", "smartwatch", "magsafe", "stylus"]);
+
+function modelRecencyScore(tag) {
+  const idx = tag.indexOf(":");
+  if (idx <= 0) return 0;
+  const slug = tag.slice(0, idx);
+  const l = tag
+    .slice(idx + 1)
+    .toLowerCase()
+    .trim()
+    .replace(/(\d)(pro|max|plus|mini|air|ultra)\b/g, "$1 $2")
+    .replace(/\b[45]g\b/g, "")
+    .trim();
+
+  if (slug === "apple") {
+    if (l.startsWith("iphone")) {
+      if (l.startsWith("iphone duo")) return 95;
+      if (l.startsWith("iphone air")) return 97;
+      const m = l.match(/^iphone\s+(\d+)(e|c|s)?\b/);
+      if (m) {
+        const g = Number(m[1]);
+        const suf = m[2];
+        if (g >= 18) return l.includes("pro") ? 100 : 98;
+        if (g === 17) {
+          if (suf === "e") return 94;
+          return l.includes("pro") ? 98 : l.includes("air") ? 97 : 96;
+        }
+        if (g === 16) {
+          if (suf === "e") return 91;
+          return l.includes("pro") ? 94 : 92;
+        }
+        if (g === 15) return l.includes("pro") ? 86 : 84;
+        if (g === 14) return l.includes("pro") ? 78 : 76;
+        if (g === 13) return l.includes("pro") ? 68 : 65;
+        if (g === 12) return l.includes("pro") ? 55 : 52;
+        if (g === 11) return l.includes("pro") ? 42 : 40;
+        return 8;
+      }
+      if (l.includes("se 2022")) return 44;
+      if (l.includes("se 2020")) return 30;
+      if (/^iphone\s+x[sr]?\b/.test(l)) return 26;
+      return 8;
+    }
+    if (l.startsWith("airpods")) {
+      if (l.includes("pro 3") || l.includes("airpods 5")) return 95;
+      if (l.includes("airpods 4")) return 93;
+      if (l.includes("pro 2")) return 84;
+      if (l.includes("airpods 3") || l.includes("max")) return 68;
+      return 30;
+    }
+    if (l.startsWith("apple watch")) {
+      if (l.includes("ultra 3") || l.includes("ultra 2") || /\b(10|11|12)\b/.test(l)) return 94;
+      if (l.includes("ultra")) return 88;
+      if (/\b(9|8|se)\b/.test(l)) return 80;
+      return 25;
+    }
+    if (l.startsWith("ipad")) {
+      if (/\b(2025|2026|m4|m5|pro 13|air 11|ipad 11|mini [78])\b/.test(l)) return 92;
+      if (/\b(2023|2024|2022)\b/.test(l)) return 78;
+      return 32;
+    }
+    if (l.startsWith("macbook")) {
+      if (l.includes("neo 13") || /\b(2024|2025|2026|m[345])\b/.test(l)) return 88;
+      if (/\b(201\d|2020)\b/.test(l)) return 30;
+      return 76;
+    }
+    return 20;
+  }
+
+  if (slug === "samsung") {
+    if (/^galaxy s26\b/.test(l)) return l.includes("ultra") ? 100 : 98;
+    if (/^galaxy s25\b/.test(l)) return l.includes("ultra") ? 97 : l.includes("fe") ? 94 : 96;
+    if (/^galaxy s24\b/.test(l)) return l.includes("ultra") ? 92 : l.includes("fe") ? 89 : 91;
+    if (/^galaxy s23\b/.test(l)) return l.includes("ultra") ? 83 : 81;
+    if (/^galaxy s22\b/.test(l)) return 68;
+    if (/^galaxy s21\b/.test(l)) return 54;
+    if (/^galaxy s20\b/.test(l)) return 42;
+    const mZ = l.match(/^galaxy z (?:fold|flip)\s*(\d+)\b/);
+    if (mZ) {
+      const g = Number(mZ[1]);
+      return g >= 7 ? 96 : g === 6 ? 90 : g === 5 ? 80 : g === 4 ? 65 : 35;
+    }
+    const mA = l.match(/^galaxy a(\d{2})\b/);
+    if (mA) {
+      const g = Number(mA[1]);
+      if (g === 57 || g === 56) return 95;
+      if (g === 37 || g === 36) return 93;
+      if (g === 27 || g === 26) return 91;
+      if (g === 18 || g === 17 || g === 55) return 90;
+      if (g === 35 || g === 16) return 87;
+      if (g === 25 || g === 15) return 83;
+      if (g === 7 || g === 6) return 78;
+      if (g === 54 || g === 34 || g === 24 || g === 14) return 76;
+      if (g === 5) return 62;
+      if (g === 53 || g === 52 || g === 33 || g === 32 || g === 23 || g === 13) return 58;
+      if (g === 51 || g === 50 || g === 31 || g === 30 || g === 22 || g === 21 || g === 12 || g === 11) return 30;
+      return 12;
+    }
+    const mM = l.match(/^galaxy m(\d{2})\b/);
+    if (mM) {
+      const g = Number(mM[1]);
+      if (g === 55 || g === 35 || g === 15 || g === 56 || g === 36 || g === 16) return 80;
+      if (g === 54 || g === 34 || g === 14) return 72;
+      if (g === 53 || g === 33 || g === 13) return 52;
+      return 18;
+    }
+    if (/^galaxy tab s1[01]\b/.test(l) || l.includes("tab a11")) return 92;
+    if (/^galaxy tab s9\b/.test(l) || l.includes("tab a9")) return 80;
+    if (l.includes("galaxy buds 4") || l.includes("galaxy buds 3")) return 93;
+    if (/galaxy watch\s*(7|8|ultra)\b/.test(l)) return 92;
+    return 10;
+  }
+
+  if (slug === "xiaomi") {
+    const mX = l.match(/^xiaomi\s+(\d{2})t?\b/);
+    if (mX) {
+      const g = Number(mX[1]);
+      if (g >= 16) return l.includes("pro") || l.includes("ultra") ? 97 : 96;
+      if (g === 15) return l.includes("pro") || l.includes("ultra") ? 95 : 93;
+      if (g === 14) return 87;
+      if (g === 13) return 74;
+      return 28;
+    }
+    const mRn = l.match(/^redmi note\s+(\d{1,2})\b/);
+    if (mRn) {
+      const g = Number(mRn[1]);
+      if (g >= 15) return l.includes("pro") ? 96 : 94;
+      if (g === 14) return l.includes("pro") ? 92 : 90;
+      if (g === 13) return l.includes("pro") ? 85 : 82;
+      if (g === 12) return 68;
+      if (g === 11 || g === 10) return 44;
+      return 12;
+    }
+    const mP = l.match(/^poco\s+([xfmc])(\d{1,2})\b/);
+    if (mP) {
+      const ser = mP[1];
+      const g = Number(mP[2]);
+      if (ser === "x" || ser === "f") {
+        return g >= 7 ? 93 : g === 6 ? 84 : g === 5 ? 62 : 24;
+      }
+      if (ser === "m" && g >= 7) return 88;
+      if (ser === "c" && g >= 75) return 78;
+      return 35;
+    }
+    if (/^redmi\s+(15c?|a[57])\b/.test(l)) return 85;
+    if (/^redmi\s+(14c|13c?)\b/.test(l)) return 74;
+    if (/^redmi\s+12c?\b/.test(l)) return 55;
+    if (/^(xiaomi|redmi)\s+pad\s*(7|8|2|pro)\b/.test(l)) return 90;
+    if (/mi\s*band\s*(9|10)\b/.test(l)) return 88;
+    return 14;
+  }
+
+  if (slug === "google") {
+    const m = l.match(/^pixel\s+(\d{1,2})/);
+    if (m) {
+      const g = Number(m[1]);
+      return g >= 10 ? 96 : g === 9 ? 88 : g === 8 ? 74 : g === 7 ? 58 : 15;
+    }
+  }
+  if (slug === "motorola") {
+    const m = l.match(/^edge\s+(\d{2})\b/);
+    if (m) {
+      const g = Number(m[1]);
+      return g >= 60 ? 92 : g === 50 ? 85 : g === 40 ? 70 : 35;
+    }
+    const mR = l.match(/^razr\s+(\d{2})\b/);
+    if (mR) return Number(mR[1]) >= 50 ? 90 : 50;
+    const mG = l.match(/^moto\s+g(\d{2})\b/);
+    if (mG) {
+      const g = Number(mG[1]);
+      if ([85, 75, 55, 35, 15, 5, 86, 56, 36].includes(g)) return 78;
+      if ([84, 54, 34, 24, 14, 4].includes(g)) return 66;
+      return 32;
+    }
+    return 14;
+  }
+  if (slug === "oppo") {
+    const m = l.match(/^oppo\s+reno\s*(\d{1,2})/);
+    if (m) {
+      const g = Number(m[1]);
+      return g >= 14 ? 91 : g >= 12 ? 80 : 35;
+    }
+    if (/^oppo\s+find\s+x[789]/.test(l)) return 88;
+    return 16;
+  }
+  if (slug === "oneplus") {
+    const m = l.match(/^oneplus\s+(\d{1,2})/);
+    if (m) {
+      const g = Number(m[1]);
+      return g >= 13 ? 92 : g === 12 ? 82 : g === 11 ? 68 : 24;
+    }
+    if (/^oneplus\s+nord\s+[45]/.test(l)) return 80;
+    return 16;
+  }
+  if (slug === "nothing") {
+    if (/phone\s*(4a|3a|3)\b/.test(l)) return 90;
+    if (/phone\s*2a?\b/.test(l)) return 78;
+    return 55;
+  }
+  if (slug === "honor") {
+    if (/^honor\s+400\b/.test(l)) return 90;
+    if (/^honor\s+magic\s*[678]/.test(l)) return 88;
+    if (/^honor\s+200\b/.test(l)) return 82;
+    if (/^honor\s+x[789][cd]/.test(l)) return 76;
+    return 12;
+  }
+  if (slug === "huawei") {
+    if (/^huawei\s+(pura\s*[78]0|mate\s*[67]0)/.test(l)) return 86;
+    if (/^huawei\s+nova\s*1[234]/.test(l)) return 74;
+    return 8;
+  }
+  if (slug === "realme") {
+    if (/^realme\s+(1[45]|gt\s*[678])/.test(l)) return 88;
+    if (/^realme\s+(1[23]|c(6[57]|75))/.test(l)) return 74;
+    return 18;
+  }
+  if (slug === "tecno") {
+    return /^tecno\s+(camon\s*[34]0|pova\s*[67]|spark\s*[34]0)/.test(l) ? 80 : 14;
+  }
+  if (slug === "infinix") {
+    return /^infinix\s+(note\s*[45]0|hot\s*[56]0|gt\s*[35]0)/.test(l) ? 82 : 14;
+  }
+  if (slug === "vivo") {
+    return /^vivo\s+(v[45]0|x[12]00)/.test(l) ? 80 : 14;
+  }
+  if (slug === "lenovo") {
+    return /(tab\s*m11|idea\s*tab|legion\s*tab|tab\s*p12)/.test(l) ? 72 : 8;
+  }
+  if (slug === "zte") {
+    return /(nubia\s*(v[67]0|focus)|blade\s*a5[45])/.test(l) ? 68 : 8;
+  }
+  return 8;
+}
+
+function buildPopularityIndex() {
+  for (let i = 0; i < state.allProducts.length; i++) {
+    const p = state.allProducts[i];
+    p._idx = i;
+    const cat = p.category_slug || "";
+    const hay = `${p.brand || ""} ${p.name || ""}`;
+    let score = isInStock(p) ? 1000 : 0;
+
+    let bestM = 0;
+    let bestTag = "";
+    if (Array.isArray(p.m) && p.m.length) {
+      for (const tag of p.m) {
+        const s = modelRecencyScore(tag);
+        if (s > bestM) {
+          bestM = s;
+          bestTag = tag;
+        }
+      }
+    }
+
+    if (cat === "power") {
+      if (POP_RE_POWERBANK.test(hay) && !POP_RE_BATTERY.test(hay)) score += 900;
+      else if (POP_RE_BATTERY.test(hay)) score += 100;
+      else score += 450;
+    } else if (POP_DEVICE_CATS.has(cat)) {
+      score += bestTag ? bestM * 10 : 350;
+    } else {
+      score += 680 + (bestTag ? Math.min(bestM, 95) : 0);
+      if (POP_RE_TECH.test(hay)) score += 160;
+    }
+
+    const mBrandA = hay.match(POP_RE_BRAND_A);
+    const mBrandB = mBrandA ? null : hay.match(POP_RE_BRAND_B);
+    if (mBrandA) score += 95;
+    else if (mBrandB) score += 65;
+
+    if (cat === "cases" || cat === "glass" || cat === "camera_protection") {
+      if (POP_RE_SLEEK.test(hay)) score += 35;
+      if (POP_RE_NOVELTY.test(hay)) score -= 180;
+    }
+
+    if (Array.isArray(p.images) && p.images.length >= 2) score += 50;
+    const vc = Number(p.variant_count) || 0;
+    if (vc >= 4) score += 65;
+    else if (vc >= 2) score += 45;
+    if (p.description && p.description.length >= 30) score += 30;
+
+    p._pop = score;
+    p._popModel = bestTag.toLowerCase();
+    p._popPhoneBrand = bestTag ? bestTag.slice(0, bestTag.indexOf(":")).toLowerCase() : "";
+    p._popMfg = (
+      (mBrandA && mBrandA[1]) ||
+      (mBrandB && mBrandB[1]) ||
+      (p.brand || "").trim() ||
+      ((p.name || "").trim().split(/\s+/)[0] || "")
+    )
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+  }
+}
+
+function interleaveFeatured(sortedList, isAllView) {
+  if (sortedList.length <= 6) return sortedList;
+  const limit = 48;
+  const maxModel = 2;
+  const maxMfg = 3;
+  const maxCat = isAllView ? 4 : 999;
+  const maxPhoneBrand = isAllView ? 999 : 10;
+  const out = [];
+  const deferred = [];
+  const modelCnt = new Map();
+  const mfgCnt = new Map();
+  const catCnt = new Map();
+  const phoneCnt = new Map();
+
+  for (const p of sortedList) {
+    if (out.length >= limit) {
+      deferred.push(p);
+      continue;
+    }
+    const mk = p._popModel || "";
+    const bk = p._popMfg || "";
+    const ck = p.category_slug || "";
+    const pk = p._popPhoneBrand || "";
+    if (
+      (mk && (modelCnt.get(mk) || 0) >= maxModel) ||
+      (bk && (mfgCnt.get(bk) || 0) >= maxMfg) ||
+      (catCnt.get(ck) || 0) >= maxCat ||
+      (pk && (phoneCnt.get(pk) || 0) >= maxPhoneBrand)
+    ) {
+      deferred.push(p);
+      continue;
+    }
+    out.push(p);
+    if (mk) modelCnt.set(mk, (modelCnt.get(mk) || 0) + 1);
+    if (bk) mfgCnt.set(bk, (mfgCnt.get(bk) || 0) + 1);
+    catCnt.set(ck, (catCnt.get(ck) || 0) + 1);
+    if (pk) phoneCnt.set(pk, (phoneCnt.get(pk) || 0) + 1);
+  }
+  return out.concat(deferred);
+}
+
 function getBrandCount(entry) {
   if (!entry) return 0;
   return state.onlyAvailable ? entry.inStockIds.size : entry.allIds.size;
@@ -4341,6 +4696,7 @@ async function init() {
     const data = await res.json();
     state.allProducts = data.products || [];
     state.categories = data.categories || [];
+    buildPopularityIndex();
     reconcileCart();
     buildBrandIndex();
     renderBrandDropdown();

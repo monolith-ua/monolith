@@ -5392,11 +5392,13 @@ html[data-theme="dark"] .ico-moon { display: none; }
   }
   .toggle-chip {
     padding: 8px 12px;
+    min-height: 38px;
     font-size: 12.5px;
   }
   .select-control {
     flex: 1 1 auto;
     min-width: 0;
+    min-height: 38px;
     padding: 8px 12px;
     font-size: 16px;
     overflow: hidden;
@@ -5463,6 +5465,18 @@ html[data-theme="dark"] .ico-moon { display: none; }
     height: 32px;
     padding: 0 8px;
     gap: 4px;
+  }
+  .catalog-controls {
+    gap: 6px;
+  }
+  .toggle-chip {
+    padding: 7px 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .select-control {
+    padding: 7px 10px;
+    font-size: 16px;
   }
 }
 
