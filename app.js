@@ -3664,11 +3664,24 @@ function subcatMatch(re) {
   return (p) => re.test(`${p.name || ""} ${p.brand || ""}`.toLowerCase());
 }
 
+const SUBCAT_HERO_IMAGES = {
+  "cases:phone": "https://kmt5.com.ua/images/cHJvZHVjdHMvNzAvMzUv0KYtMDAwMDgyMDkxXzMuanBnOjQwMDo0MDA=.jpg",
+  "cases:tablet": "https://kmt5.com.ua/images/cHJvZHVjdHMvMTgvMmQv0KYtMDAwMDc5ODQ2XzIuanBnOjQwMDo0MDA=.jpg",
+  "cases:macbook": "https://s3.uax.in.ua/cdn/resize:1260:1260/public/products/110881/110881.jpg",
+  "cases:airpods": "https://kmt5.com.ua/images/cHJvZHVjdHMvYzMvM2Qv0KYtMDAwMDgwNjYzXzMuanBnOjQwMDo0MDA=.jpg",
+  "glass:phone": "https://s3.uax.in.ua/cdn/resize:1260:1260/public/products/009564/009564.jpg?v=1796643278",
+  "audio:headphones": "https://kmt5.com.ua/images/cHJvZHVjdHMvMWYvODgv0KYtMDAwMDcyNzU3XzIuanBnOjQwMDo0MDA=.jpg",
+  "lamps:lamps": "https://cdn.mma.ua/storage/115837/conversions/a579416d-146d-11f0-80c4-9457a5668888-big.jpg",
+  "periphery:keyboards": "https://kmt5.com.ua/images/cHJvZHVjdHMvMTQvYzQv0KYtMDAwMDgyNjk5XzEuanBnOjQwMDo0MDA=.jpg",
+  "charging:powerbank": "https://s3.uax.in.ua/cdn/resize:1260:1260/public/products/011138/011138.jpg?v=1796737244",
+  "charging:wireless": "https://s3.uax.in.ua/cdn/resize:1260:1260/public/products/010120/010120.jpg",
+};
+
 const SUBCATEGORIES = {
   glass: [
     {
       id: "phone",
-      title: "Для смартфонів",
+      title: "Телефон",
       cats: ["glass"],
       match: (p) => {
         const t = `${p.name || ""} ${p.brand || ""}`.toLowerCase();
@@ -3705,7 +3718,7 @@ const SUBCATEGORIES = {
     },
   ],
   cases: [
-    { id: "phone", title: "Для смартфонів", match: (p) => !/ipad|планшет|macbook|ноутбук|airpods|навушник|tab\s/i.test(p.name || "") },
+    { id: "phone", title: "Телефон", match: (p) => !/ipad|планшет|macbook|ноутбук|airpods|навушник|tab\s/i.test(p.name || "") },
     { id: "tablet", title: "Для планшетів", match: subcatMatch(/ipad|планшет|tab\s|galaxy tab|matepad/) },
     { id: "macbook", title: "Для MacBook", match: subcatMatch(/macbook|макбук|ноутбук/) },
     { id: "airpods", title: "Для AirPods", match: subcatMatch(/airpods|аірподс|навушник|earbuds|buds/) },
@@ -3798,11 +3811,18 @@ function renderSubcategories() {
   const cards = defs.map((sub) => {
     const allowedCats = sub.cats || [state.category];
     const matched = basePool.filter((p) => allowedCats.includes(p.category_slug) && sub.match(p));
-    const sample = matched.find((p) => Array.isArray(p.images) && p.images[0]) || matched[0];
+    let best = null;
+    for (const p of matched) {
+      if (!Array.isArray(p.images) || !p.images[0]) continue;
+      if (!best || (p._pop ?? 0) > (best._pop ?? 0)) best = p;
+    }
+    const fallbackImg = (Array.isArray(best?.images) && best.images[0]) || "";
+    const heroUrl = !state.brand ? (SUBCAT_HERO_IMAGES[`${state.category}:${sub.id}`] || "") : "";
     return {
       ...sub,
       count: matched.length,
-      image: (Array.isArray(sample?.images) && sample.images[0]) || "",
+      image: heroUrl || fallbackImg,
+      fallbackImg: heroUrl && fallbackImg && heroUrl !== fallbackImg ? fallbackImg : "",
     };
   }).filter((c) => c.count > 0);
 
@@ -3818,7 +3838,7 @@ function renderSubcategories() {
       (c) => `
       <button type="button" class="subcat-card ${state.subcategory === c.id ? "active" : ""}" data-subcat="${esc(c.id)}">
         <span class="subcat-img-wrap">
-          ${c.image ? imgTag(c.image, `alt="${esc(c.title)}" loading="lazy"`) : '<span class="subcat-img-placeholder">○</span>'}
+          ${c.image ? imgTag(c.image, `alt="${esc(c.title)}" loading="lazy"${c.fallbackImg ? ` data-fb="${esc(c.fallbackImg)}" onerror="if(this.dataset.fb){const u=this.dataset.fb;this.dataset.fb='';this.src=u;}"` : ""}`) : '<span class="subcat-img-placeholder">○</span>'}
         </span>
         <span class="subcat-title">${esc(c.title)}</span>
         <span class="subcat-cnt">${c.count}</span>
