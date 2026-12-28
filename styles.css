@@ -5515,7 +5515,7 @@ html[data-theme="dark"] .ico-moon { display: none; }
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-right: 4px;
+  padding: 4px 6px 4px 4px;
 }
 .variant-mini-card {
   display: flex;
@@ -5529,7 +5529,7 @@ html[data-theme="dark"] .ico-moon { display: none; }
   font-family: inherit;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 .variant-mini-card:hover {
   border-color: var(--ink);
@@ -5538,7 +5538,7 @@ html[data-theme="dark"] .ico-moon { display: none; }
 }
 .variant-mini-card.active {
   border-color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
   background: var(--surface);
 }
 .variant-mini-thumb {
